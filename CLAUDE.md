@@ -131,22 +131,3 @@ visible quality loss. Check the result by reading the file back before
 committing. Keep new images in line with the ones already there: roughly
 80-250K each, and match the pixel scale of the set a file is joining rather
 than committing a raw 1290x2796 export.
-
-## Known dead code and stale claims
-
-Do not treat these as load-bearing:
-
-- `src/hooks/useIntersectionObserver.ts`, `src/hooks/usePerformanceMonitor.ts`,
-  and `src/components/CVDownload.tsx` are referenced by nothing.
-- `@vimeo/player` is a dependency with zero imports, and `index.html` still
-  preconnects to Vimeo domains.
-- `tailwind.config.js` sets `darkMode: 'class'` and safelists `dark:` classes,
-  but **there is no theme toggle and nothing sets the `dark` class**.
-  `index.css` pins `color-scheme: light`. The `dark:` variants left in
-  `ErrorBoundary` are inert. README's "Dark/Light theme toggle" feature claim is
-  false.
-- The Resume link in `SiteHeader` points at a Google Drive URL while
-  `public/EgemenGunel_CV.pdf` sits unused in the repo.
-- `.gitignore` literally contains the heredoc wrapper lines
-  (`cat > .gitignore << 'EOF'` and a trailing `EOF`) from a mispasted command.
-  The real patterns below them still work.
