@@ -60,6 +60,14 @@ export default function HomeLab() {
       ?.focus({ preventScroll: true });
   }, [settled]);
 
+  // Going back must not let the browser move the home page under a closing app.
+  useEffect(() => {
+    history.scrollRestoration = 'manual';
+    return () => {
+      history.scrollRestoration = 'auto';
+    };
+  }, []);
+
   useEffect(() => {
     document.documentElement.style.overflow = app ? 'hidden' : '';
     return () => {

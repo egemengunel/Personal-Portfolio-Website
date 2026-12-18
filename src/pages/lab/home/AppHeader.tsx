@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi2';
 import type { LabApp } from './apps';
 
@@ -16,37 +16,50 @@ export function AppHeader({ app, onClose }: AppHeaderProps) {
   const reduced = useReducedMotion();
   const [over, setOver] = useState(false);
   const slug = app?.slug;
-  // Keep its colors while it fades out.
-  const last = useRef(app);
-  if (app) last.current = app;
-  const world = last.current?.world;
-
   useEffect(() => {
     setOver(false);
     if (!slug) return;
     const onScroll = ({ target }: Event) => {
-      if (target instanceof HTMLElement && target.matches(`[data-page="${slug}"]`)) setOver(target.scrollTop > 12);
+      // The page scrolls inside its layer until the app has landed, then the document does.
+      const page = document.querySelector(`[data-page="${slug}"]`);
+      if (target === page && page) setOver(page.scrollTop > 12);
+      else if (target === document && page?.closest('[data-flow]')) setOver(window.scrollY > 12);
     };
     // Scrolling does not bubble, so catch it on the way down.
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => window.removeEventListener('scroll', onScroll, { capture: true });
   }, [slug]);
 
+  // iOS Safari fills the space behind the clock with the document's own color, and keeps the
+  // first one it finds for as long as anything is pinned up there. So, one color per app.
+  const behind = app ? app.world.base : '#f2f2f7';
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    style.backgroundColor = behind;
+    return () => {
+      style.backgroundColor = '';
+    };
+  }, [behind]);
+
   return (
-    <motion.header
-      className="app-header"
-      data-open={app !== null}
-      data-over={over}
-      style={{ color: world?.ink }}
-      initial={false}
-      animate={{ opacity: app ? 1 : 0 }}
-      transition={app ? { duration: 0.25, delay: reduced ? 0 : 0.2 } : { duration: 0.12 }}
-    >
-      <span className="app-header-pane" style={{ background: world && `${world.base}a6` }} />
-      <button onClick={onClose} aria-label={app ? `Close ${app.name} and go back to Egemen Günel` : 'Close'}>
-        <HiArrowLeft />
-        Egemen Günel
-      </button>
-    </motion.header>
+    <AnimatePresence>
+      {app && (
+        <motion.header
+          key={app.slug}
+          className="app-header"
+          data-over={over}
+          style={{ color: app.world.ink }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.25, delay: reduced ? 0 : 0.2 } }}
+          exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0.12 } }}
+        >
+          <span className="app-header-pane" style={{ background: `${app.world.base}a6` }} />
+          <button onClick={onClose} aria-label={`Close ${app.name} and go back to Egemen Günel`}>
+            <HiArrowLeft />
+            Egemen Günel
+          </button>
+        </motion.header>
+      )}
+    </AnimatePresence>
   );
 }

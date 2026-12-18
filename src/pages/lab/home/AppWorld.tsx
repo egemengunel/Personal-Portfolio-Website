@@ -116,6 +116,39 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
   const under = useRef<HTMLImageElement>(null);
   const { world } = app;
   const [landed, setLanded] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const settled = landed && phase === 'open';
+
+  // While it moves, an app is a layer over the part of the home page in view, with its own
+  // scrolling. It is not position: fixed, because Safari paints flat strips behind its bars for that.
+  useLayoutEffect(() => {
+    root.current!.style.top = scrim.current!.style.top = `${window.scrollY}px`;
+  }, []);
+
+  // Once it lands it becomes the document, so iOS Safari runs it under its bars.
+  // Runs before the pose is read below, so both see the page in the same place.
+  useLayoutEffect(() => {
+    const world = root.current;
+    const inner = scroller.current;
+    const home = document.querySelector<HTMLElement>('.lh main');
+    if (!settled || !world || !inner || !home) return;
+    const html = document.documentElement;
+    const homeY = window.scrollY;
+    const y = inner.scrollTop;
+    Object.assign(home.style, { position: 'absolute', inset: '0 0 auto', height: '0', overflow: 'hidden', visibility: 'hidden' });
+    html.style.overflow = '';
+    world.dataset.flow = world.style.top = '';
+    window.scrollTo(0, y);
+    return () => {
+      const at = window.scrollY;
+      delete world.dataset.flow;
+      inner.scrollTop = at;
+      Object.assign(home.style, { position: '', inset: '', height: '', overflow: '', visibility: '' });
+      html.style.overflow = 'hidden';
+      world.style.top = `${homeY}px`;
+      window.scrollTo(0, homeY);
+    };
+  }, [settled]);
 
   useLayoutEffect(() => {
     const home = document.querySelector<HTMLElement>('.lh main');
@@ -144,7 +177,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       if (closing.current) pose.current = poseOf(homeIcon(app.slug));
       const from = (pose.current ??= poseOf(fromNext ? nextIcon(app.slug) : homeIcon(app.slug)));
       const W = window.innerWidth;
-      const H = window.innerHeight;
+      const H = root.current.offsetHeight;
       const full = t === 1 && q === 1;
       // On a wide screen the width leads, so the page keeps its proportions and its sides.
       const w = mix(from.size, W, W > H ? 1 - (1 - t) ** 1.35 : t);
@@ -255,9 +288,10 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
         <div className="world-turn" ref={turn}>
           <img ref={under} className="world-art world-under" src={app.icon} alt="" />
           <div className="world-window" ref={shell}>
-            <div className="world-page" ref={page} style={{ background: world.bg }}>
-              <div className="world-content" data-page={app.slug}>
-                <Settled.Provider value={landed && phase === 'open'}>
+            <div className="world-page" ref={page} style={{ background: world.base }}>
+              <div ref={scroller} className="world-content" data-page={app.slug}>
+                <div className="world-sky" style={{ background: world.bg }} />
+                <Settled.Provider value={settled}>
                   <AppPage app={app} full={landed} onNext={onNext} />
                 </Settled.Provider>
               </div>

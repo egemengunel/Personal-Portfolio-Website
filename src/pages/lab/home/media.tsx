@@ -36,8 +36,11 @@ export function Film({ name, className = 'film' }: { name: string; className?: s
     };
   }, [reduced, settled]);
 
+  const poster = file(`film/${name}.webp`);
+
   return (
-    <video ref={video} className={className} poster={file(`film/${name}.webp`)} muted loop playsInline preload="none" aria-hidden="true">
+    // The poster is the background too: Safari drops the first before the film has a frame to show.
+    <video ref={video} className={className} poster={poster} style={{ backgroundImage: `url(${poster})` }} muted loop playsInline preload="none" aria-hidden="true">
       <source media={SMALL} src={file(`film/${name}-s.av1.mp4`)} type={AV1} />
       <source media={SMALL} src={file(`film/${name}-s.mp4`)} type="video/mp4" />
       <source src={file(`film/${name}.av1.mp4`)} type={AV1} />

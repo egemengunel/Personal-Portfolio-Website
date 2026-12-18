@@ -9,6 +9,7 @@
   font: 400 17px/1.5 var(--sans);
   color: var(--ink);
   background: var(--page);
+  position: relative;
   min-height: 100svh;
   overflow-x: clip;
 }
@@ -56,17 +57,23 @@
 .cluster-first .links { justify-content: center; }
 
 /* The opened app */
-.world, .world-scrim { position: fixed; inset: 0; z-index: 50; }
+.world, .world-scrim { position: absolute; left: 0; right: 0; height: 100lvh; z-index: 50; }
 .world-scrim { background: #1b1b1f; opacity: 0; pointer-events: none; }
 .world:focus { outline: none; }
 .world-turn, .world-window { position: absolute; inset: 0; }
 .world-window { overflow: hidden; }
 .world-under { filter: var(--icon-shadow); }
 .world-page { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
-.world-content { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.world-content { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; overscroll-behavior: contain; }
+/* The world's light falls on the first screen and fades into its flat color. */
+.world-sky { position: absolute; z-index: -1; inset: 0 0 auto; height: 130lvh; pointer-events: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+/* Landed: the app is the document now, so it runs under Safari's bars. */
+.world[data-flow], .world[data-flow] :is(.world-turn, .world-window, .world-page, .world-content) { position: relative; inset: auto; height: auto; overflow: visible; will-change: auto; }
+.world-scrim:has(+ .world[data-flow]) { display: none; }
 .world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
 /* See Rehearsal. Not quite zero, or nothing would be drawn. */
-.rehearsal { position: fixed; inset: 0; z-index: 40; overflow: hidden; opacity: .002; filter: blur(14px); pointer-events: none; }
+.rehearsal { position: absolute; inset: 0 0 auto; height: 100svh; z-index: 40; overflow: hidden; opacity: .002; filter: blur(14px); pointer-events: none; }
+.world video { object-position: var(--at, 50% 50%); background: var(--at, 50% 50%) / cover no-repeat; }
 /* One app page. The stage fills the first screen and melts into the world's color. */
 .stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 96px; }
 .stage-media { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
@@ -76,8 +83,8 @@
  * from its left edge, which puts the subject right of the title. Less wide ones
  * slide it left, just enough to keep the whole subject on screen.
  */
-.stage-film video { object-position: min(0px, 100vw - 152svh) 50%; }
-.stage-antenna .stage-film video { object-position: 60% 50%; }
+.stage-film video { --at: min(0px, 100vw - 152svh) 50%; }
+.stage-antenna .stage-film video { --at: 60% 50%; }
 .stage-copy { position: relative; max-width: 800px; pointer-events: none; }
 .stage-copy a, .stage-copy button { pointer-events: auto; }
 .stage-name { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; }
@@ -94,7 +101,7 @@
 /* Lucid: the film is drawn on the page color, so only its edges need to disappear. */
 .film-open, .stage-lucid .stage-film video { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
 .stage-lucid .stage-media { -webkit-mask-image: none; mask-image: none; }
-.stage-lucid .stage-film video { position: absolute; object-position: 50% 50%; right: -3vw; top: 47%; translate: 0 -50%; width: min(64vw, 116svh); height: auto; aspect-ratio: 1800 / 1600; }
+.stage-lucid .stage-film video { position: absolute; --at: 50% 50%; right: -3vw; top: 47%; translate: 0 -50%; width: min(64vw, 116svh); height: auto; aspect-ratio: 1800 / 1600; }
 
 /* HomeSketch: drag anywhere on the photo */
 .rooms { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -166,7 +173,7 @@
 .tile-wide .tile-note { bottom: 5.500cqw; font-size: 3.8cqw; }
 .tile-bar { position: absolute; left: 6cqw; bottom: 13cqw; width: 52cqw; height: 1.9cqw; border-radius: 9px; background: linear-gradient(90deg, #4ec45a, #ffc800 25%, #ff8a2b 50%, #ff3b4e 75%, #c22fd0); }
 .tile-bar span { position: absolute; left: 45%; top: 50%; width: 4cqw; height: 4cqw; translate: -50% -50%; border-radius: 50%; background: #ff9526; border: .9cqw solid #fff; }
-.orb { display: block; border-radius: clamp(24px, 3vw, 44px); width: 100%; aspect-ratio: 1; object-fit: cover; background: #fff; }
+.orb { display: block; border-radius: clamp(24px, 3vw, 44px); width: 100%; aspect-ratio: 1; object-fit: cover; background-color: #fff; }
 .orb-tall { aspect-ratio: 804 / 1400; width: min(100%, 420px); justify-self: center; }
 
 .craft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 3.5vw, 60px); }
@@ -195,15 +202,12 @@
 
 /* The header lies over the page, and turns into a thin pane of the page's color once something scrolls under it. */
 .app-header { position: fixed; z-index: 10000; inset: 0 0 auto; padding: env(safe-area-inset-top) calc(max(24px, 5vw) - 8px) 0; pointer-events: none; }
-.app-header-pane { position: absolute; inset: 0; opacity: 0; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s; }
+.app-header-pane { position: absolute; inset: -120px 0 0; opacity: 0; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s; }
 .app-header[data-over='true'] .app-header-pane { opacity: 1; }
 .app-header button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 8px; font: 400 25px/1 var(--serif); letter-spacing: -.01em; pointer-events: auto; touch-action: manipulation; }
 .lh .app-header button:focus-visible { outline-offset: -8px; }
 .app-header svg { width: 22px; height: 22px; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
 .app-header button:hover svg { translate: -4px 0; }
-/* Hidden once faded, so it cannot be clicked or tabbed to from the home page. */
-.app-header[data-open='false'] { visibility: hidden; transition: visibility 0s .15s; }
-.app-header[data-open='false'] button { pointer-events: none; }
 /* A light ceiling or a passing picture must not swallow the header. */
 .stage-homesketch .stage-media::before, .stage-cosmo-papers .stage-media::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; pointer-events: none; background: linear-gradient(#5e1f0bb8, #5e1f0b00); }
 .stage-cosmo-papers .stage-media::before { background: linear-gradient(#04050fcc, #04050f00); }
@@ -212,11 +216,16 @@
 @media (max-width: 960px), (max-aspect-ratio: 5 / 4) {
   .stage { padding-bottom: 40px; padding-top: 46svh; justify-content: flex-start; }
   .stage-media { bottom: auto; height: 52svh; }
-  .stage-film video, .stage-antenna .stage-film video { object-position: 50% 50%; }
-  .stage-antenna .stage-film video { object-position: 68% 50%; }
+  .stage-film video, .stage-antenna .stage-film video { --at: 50% 50%; }
+  .stage-antenna .stage-film video { --at: 68% 50%; }
   .stage-lucid .stage-film video { right: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(112vw, 58svh); }
   .rooms-shade, .stage-media::after { display: none; }
-  .world-actions .plain:nth-child(3) { margin-left: 0; }
+  /* The film grows out of the color behind the clock, so there is no edge between them. */
+  .stage-homesketch .stage-media::before { background: linear-gradient(#c4532d, #c4532d00); }
+  .stage-cosmo-papers .stage-media::before { background: linear-gradient(#0a0c26, #0a0c2600); }
+  .stage-antenna .stage-media::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 110px; background: linear-gradient(#a2d393, #a2d39300); }
+  /* It would fall below the fold on a phone. It is at the end of the page too. */
+  .world-actions .plain:nth-child(3) { display: none; }
   .rooms-line span { top: 46%; }
   /* Just small enough for one sentence a line. */
   .stage-antenna h1 { font-size: min(12.2vw, 66px); }
