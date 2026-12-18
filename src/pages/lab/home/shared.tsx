@@ -2,7 +2,7 @@ import { CV_URL } from '../../../data/identity';
 import { EXPERIENCE, type AppSlug } from './apps';
 
 export interface HomeProps {
-  onOpen: (slug: AppSlug, icon: HTMLElement) => void;
+  onOpen: (slug: AppSlug) => void;
   /** True while an app is open or still closing. Holds the icons still so it can land on one. */
   paused: boolean;
   /** Bottom to top. The last opened app is last. */

@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { animate, useMotionValue, usePresence, useReducedMotion } from 'framer-motion';
-import { HiXMark } from 'react-icons/hi2';
-import { APPS, type AppSlug, type LabApp } from './apps';
+import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
+import type { AppSlug, LabApp } from './apps';
 
 /** A spring with no bounce. A higher speed settles sooner. */
 const spring = (speed: number) =>
@@ -22,7 +21,8 @@ interface Pose {
 }
 
 function poseOf(icon: HTMLElement | null): Pose {
-  if (!icon) return { cx: window.innerWidth / 2, cy: window.innerHeight / 2, size: 80, angle: 0 };
+  // Anything not laid out measures as a point in the top left corner.
+  if (!icon?.offsetWidth) return { cx: window.innerWidth / 2, cy: window.innerHeight / 2, size: 80, angle: 0 };
   const r = icon.getBoundingClientRect();
   // Every ancestor can tilt or scale it, so multiply the transforms up the tree.
   let m = new DOMMatrix();
@@ -39,6 +39,8 @@ function poseOf(icon: HTMLElement | null): Pose {
 }
 
 const homeIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-home-icon="${slug}"] img`);
+
+const dockIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-dock-icon="${slug}"] img`);
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before `from`, 1 after `to`. */
@@ -68,14 +70,23 @@ function outline(cx: number, cy: number, w: number, h: number, radius: number, p
   );
 }
 
-interface AppWorldProps {
+/** One opening of an app. Opening the same app again later is a new visit. */
+export interface Visit {
+  id: number;
   app: LabApp;
-  /** The icon that was tapped, on the home page or in the dock. */
-  origin: HTMLElement | null;
-  /** Which app is open right now. Tells a closing app whether another replaced it. */
-  current: MutableRefObject<AppSlug | null>;
-  onOpen: (slug: AppSlug, origin: HTMLElement) => void;
+  /** Opened over another app, so it grows out of the dock. */
+  fromDock: boolean;
+}
+
+interface AppWorldProps {
+  visit: Visit;
+  /** Covered means another app was opened over this one from the dock. */
+  phase: 'open' | 'covered' | 'closing';
+  /** The newest visit. Only that one moves the home page. */
+  leads: boolean;
   onClose: () => void;
+  /** Closed or fully covered, so it can be unmounted. */
+  onGone: (id: number) => void;
 }
 
 /**
@@ -83,27 +94,26 @@ interface AppWorldProps {
  * itself that scales with the window and stays sharp. The icon shows only for
  * the first and last few frames. The home page behind shrinks, dims and blurs.
  */
-export function AppWorld({ app, origin, current, onOpen, onClose }: AppWorldProps) {
+export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps) {
+  const { id, app, fromDock } = visit;
   const reduced = useReducedMotion();
-  const [isPresent, safeToRemove] = usePresence();
   // 0 is the icon and 1 is full screen, for the size, the position and the home page.
   const size = useMotionValue(0);
   const place = useMotionValue(0);
-  const away = useMotionValue(0);
+  const away = useMotionValue(fromDock ? 1 : 0);
   const pose = useRef<Pose | null>(null);
   const closing = useRef(false);
+  const leading = useRef(leads);
+  leading.current = leads;
   const root = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLImageElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
   const { world } = app;
 
   useLayoutEffect(() => {
     const home = document.querySelector<HTMLElement>('.lh main');
-    // With two worlds on screen, only the newest one moves the home page.
-    const leads = () => !current.current || current.current === app.slug;
 
     const paint = () => {
       if (!root.current || !scrim.current || !shell.current || !page.current || !art.current) return;
@@ -117,17 +127,17 @@ export function AppWorld({ app, origin, current, onOpen, onClose }: AppWorldProp
         return;
       }
 
-      if (home && leads()) {
+      if (home && leading.current) {
         const still = h === 0 || (t === 1 && h === 1);
         home.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
         home.style.transform = still ? '' : `scale(${mix(1, 0.94, h)})`;
         home.style.filter = still ? '' : `blur(${h * 14}px)`;
       }
-      scrim.current.style.opacity = String(h * 0.3);
+      scrim.current.style.opacity = String((fromDock && !closing.current ? t : h) * 0.3);
 
       // Closing follows the live icon, which may still be settling.
       if (closing.current) pose.current = poseOf(homeIcon(app.slug));
-      const from = (pose.current ??= poseOf(origin ?? homeIcon(app.slug)));
+      const from = (pose.current ??= poseOf(fromDock ? dockIcon(app.slug) : homeIcon(app.slug)));
       const W = window.innerWidth;
       const H = window.innerHeight;
       const full = t === 1 && q === 1;
@@ -186,20 +196,15 @@ export function AppWorld({ app, origin, current, onOpen, onClose }: AppWorldProp
     const stops = [size, place, away].map((value) => value.on('change', schedule));
     return () => {
       stops.forEach((stop) => stop());
-      if (home && leads()) home.style.transform = home.style.filter = '';
+      if (home && leading.current) home.style.transform = home.style.filter = '';
       homeIcon(app.slug)?.style.removeProperty('opacity');
     };
-  }, [app.slug, origin, current, size, place, away, reduced]);
+  }, [app.slug, fromDock, size, place, away, reduced]);
 
   useEffect(() => {
-    if (!isPresent && current.current) {
-      // Another app is opening on top. Hold still until it covers this one.
-      const timer = setTimeout(() => safeToRemove?.(), 700);
-      return () => clearTimeout(timer);
-    }
-    closing.current = !isPresent;
-    const to = isPresent ? 1 : 0;
-    const springs = isPresent ? OPEN : CLOSE;
+    closing.current = phase === 'closing';
+    const to = closing.current ? 0 : 1;
+    const springs = closing.current ? CLOSE : OPEN;
     const fade = { duration: 0.2 };
     const run = [
       animate(size, to, reduced ? fade : springs.size),
@@ -207,31 +212,36 @@ export function AppWorld({ app, origin, current, onOpen, onClose }: AppWorldProp
       animate(away, to, reduced ? fade : springs.home),
     ];
     let live = true;
-    Promise.all(run).then(() => live && !isPresent && safeToRemove?.());
+    let timer = 0;
+    if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
+    // A covered app finishes opening underneath, then goes once it is out of sight.
+    if (phase === 'covered') timer = window.setTimeout(() => onGone(id), 700);
     return () => {
       live = false;
+      clearTimeout(timer);
       run.forEach((controls) => controls.stop());
     };
-  }, [isPresent, safeToRemove, current, size, place, away, reduced]);
+  }, [id, phase, onGone, size, place, away, reduced]);
 
   useEffect(() => {
-    if (!isPresent) return;
-    close.current?.focus({ preventScroll: true });
+    if (phase !== 'open') return;
+    // Someone moving through the dock by keyboard keeps their place in it.
+    if (!document.activeElement?.closest('.dock')) root.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isPresent, onClose]);
+  }, [phase, onClose]);
 
   return (
     <>
-      <div className="world-scrim" ref={scrim} />
+      <div className="world-scrim" ref={scrim} style={{ zIndex: 50 + id }} />
       <div
         ref={root}
         className="world"
         role="dialog"
-        aria-modal="true"
         aria-label={app.name}
-        style={{ color: world.ink, pointerEvents: isPresent ? 'auto' : 'none' }}
+        tabIndex={-1}
+        style={{ zIndex: 50 + id, color: world.ink, pointerEvents: phase === 'open' ? 'auto' : 'none' }}
       >
         <div className="world-window" ref={shell}>
           <div className="world-page" ref={page} style={{ background: world.bg }}>
@@ -303,25 +313,6 @@ export function AppWorld({ app, origin, current, onOpen, onClose }: AppWorldProp
                 </div>
               </section>
             </div>
-
-            <nav className="dock" aria-label="Apps">
-              {APPS.map((other) => (
-                <button
-                  key={other.slug}
-                  aria-label={`Open ${other.name}`}
-                  aria-current={other.slug === app.slug}
-                  onClick={(e) =>
-                    other.slug !== app.slug && onOpen(other.slug, e.currentTarget.querySelector('img')!)
-                  }
-                >
-                  <img src={other.icon} alt="" />
-                </button>
-              ))}
-              <span className="dock-rule" />
-              <button ref={close} className="dock-close" onClick={onClose} aria-label="Close">
-                <HiXMark />
-              </button>
-            </nav>
           </div>
           <img ref={art} className="world-art" src={app.icon} alt="" />
         </div>

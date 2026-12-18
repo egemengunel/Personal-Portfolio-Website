@@ -65,7 +65,7 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                 onFocus={(e) => e.currentTarget.matches(':focus-visible') && setActive(app.slug)}
                 onBlur={() => setActive(null)}
                 onPointerDown={() => (dragged.current = false)}
-                onClick={(e) => !dragged.current && onOpen(app.slug, e.currentTarget.querySelector('img')!)}
+                onClick={() => !dragged.current && onOpen(app.slug)}
               >
                 <motion.span
                   className="cluster-drag"
