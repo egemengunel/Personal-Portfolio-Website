@@ -5,6 +5,8 @@
  * Versions and dates were checked against the App Store on 18 Dec 2026.
  */
 
+import { file } from './files';
+
 export type AppSlug = 'lucid' | 'homesketch' | 'cosmo-papers' | 'antenna';
 
 export interface LabApp {
@@ -14,8 +16,8 @@ export interface LabApp {
   icon: string;
   /** Resting tilt in the cluster, in degrees. Matches the portfolio PDF cover. */
   tilt: number;
-  /** The one decision worth opening the app for. */
-  decision: string;
+  /** What the app does for you. Plain words, said once, as a statement. */
+  headline: string;
   body: string;
   /** The release `latest` describes. */
   version: string;
@@ -23,38 +25,36 @@ export interface LabApp {
   latest: string;
   facts: [label: string, value: string][];
   appStore: string;
+  /** The app's own landing page, without the protocol. */
+  site: string;
   /** Null until the case study exists. */
   caseStudy: string | null;
-  panels: string[];
   /** The app's own world: page color, ink, and the button that sits on it. */
   world: { bg: string; ink: string; soft: string; button: string; onButton: string };
 }
-
-const panels = (slug: string, count: number) =>
-  Array.from({ length: count }, (_, i) => `/lab/home/${slug}-${i + 1}.webp`);
 
 export const APPS: LabApp[] = [
   {
     slug: 'lucid',
     name: 'Lucid',
     kind: 'AI study app',
-    icon: '/lab/home/lucid-icon.webp',
+    icon: file('lucid-icon.webp'),
     tilt: 9,
-    // The word joiner keeps sign-in on one line.
-    decision: 'I took the sign-\u2060in wall out of onboarding.',
-    body: 'You start as a guest, and Lucid asks for an account when there is something worth keeping. 82% of the people who start onboarding finish it. I design the app and build all of the iOS client. A friend builds the backend.',
+    headline: 'Everything you study, in one place.',
+    body: 'Notes, PDFs, slides and photos go in. Flashcards, quizzes and a tutor that has read all of it come out.',
     version: '1.2',
-    latest: 'Swipeable flashcards, quiz mistakes that turn into a new deck, and layouts that keep every card clear of the fold on iPhone Duo.',
+    latest: 'Swipe through your cards, and turn quiz mistakes into a new deck.',
     facts: [
       ['Status', 'In review'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['Made by', 'Two of us'],
+      ['My part', 'Design and the iPhone app'],
     ],
     appStore: 'https://apps.apple.com/app/id6766661083',
+    site: 'uselucid.app',
     caseStudy: '/case-studies/lucid',
-    panels: panels('lucid', 6),
     world: {
-      bg: 'linear-gradient(165deg, #ffd3c2 0%, #ffb3c4 55%, #ff8fbb 100%)',
+      // The ground color in the PortfolioFilms project. The films are drawn on it.
+      bg: '#fddcd1',
       ink: '#4a0f2c',
       soft: '#6f2446',
       button: '#4a0f2c',
@@ -65,20 +65,20 @@ export const APPS: LabApp[] = [
     slug: 'homesketch',
     name: 'HomeSketch',
     kind: 'AI interior design',
-    icon: '/lab/home/homesketch-icon.webp',
+    icon: file('homesketch-icon.webp'),
     tilt: 3,
-    decision: 'The same room. New finishes.',
-    body: 'You photograph a room and see it restyled, with the camera angle and the furniture where you left them. I wanted to see a renovation before paying for one, not a fantasy room that a contractor could never build.',
+    headline: 'See the room before you build it.',
+    body: 'One photo in. Your own room back in a new style, from the same angle, with the walls and windows where you left them.',
     version: '2.0',
-    latest: 'One sheet instead of a three-step wizard. Styles and colors fuse onto your photo like drops of glass.',
+    latest: 'The three-step setup is gone. Photo, styles and colors now share one screen.',
     facts: [
       ['Released', '3 Dec 2026'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['Made by', 'Me'],
+      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6756826737',
+    site: 'gethomesketch.app',
     caseStudy: null,
-    panels: panels('homesketch', 6),
     world: {
       bg: 'radial-gradient(120% 90% at 70% 45%, #dd7446 0%, #c4532d 45%, #a03c20 100%)',
       ink: '#ffffff',
@@ -91,20 +91,20 @@ export const APPS: LabApp[] = [
     slug: 'cosmo-papers',
     name: 'Cosmo Papers',
     kind: 'Space wallpapers',
-    icon: '/lab/home/cosmo-papers-icon.webp',
+    icon: file('cosmo-papers-icon.webp'),
     tilt: -4,
-    decision: 'I cut the API. Then the local catalog went stale.',
-    body: 'NASA’s picture API kept going down and took my only app with it, so I bundled the whole archive. That fixed the outages and froze the catalog. So I rebuilt it again.',
+    headline: 'The universe, on your Lock Screen.',
+    body: 'NASA has published a picture of space every day since 1995. Cosmo Papers turns them into wallpapers.',
     version: '2.1',
-    latest: 'The catalog moved to a server, and a vision model ranks the pictures, so today’s photo arrives the same morning.',
+    latest: 'Today’s picture arrives the same morning, and the most beautiful ones rise to the top.',
     facts: [
       ['Released', '14 Nov 2026'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['Made by', 'Me'],
+      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6746357481',
+    site: 'cosmopapers.app',
     caseStudy: '/case-studies/cosmo-papers',
-    panels: panels('cosmo', 4),
     world: {
       bg: 'radial-gradient(110% 90% at 75% 20%, #27306b 0%, #0d1033 45%, #04050f 100%)',
       ink: '#ffffff',
@@ -117,22 +117,22 @@ export const APPS: LabApp[] = [
     slug: 'antenna',
     name: 'Antenna',
     kind: 'Bug identifier',
-    icon: '/lab/home/antenna-icon.webp',
+    icon: file('antenna-icon.webp'),
     tilt: -8,
-    decision: 'Confidence had to change the shape of the answer.',
-    body: 'Point the camera at a bug and the first thing you get is whether to worry. When the model is unsure, the screen stops naming one species and shows a shortlist, with the riskiest one to assume until you know.',
+    headline: 'Know if it’s dangerous. Then know its name.',
+    body: 'Point the camera at a bug. The verdict comes first, the name second, and your photo never leaves the device.',
     version: '1.0',
-    latest: 'Identification runs on the phone itself. I designed the app twice: the first home screen opened on a hornet, and I wanted to close it.',
+    latest: 'The first release.',
     facts: [
       ['Released', '8 Dec 2026'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['Made by', 'Me'],
+      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6820905874',
+    site: 'getantenna.app',
     caseStudy: '/case-studies/antenna',
-    panels: panels('antenna', 6),
     world: {
-      bg: 'radial-gradient(130% 46% at 78% 112%, #a9d795 99.6%, transparent 100%), radial-gradient(150% 60% at 12% 116%, #c6e3b4 99.6%, transparent 100%), linear-gradient(180deg, #fddccb 0%, #fbeadb 100%)',
+      bg: '#a2d393',
       ink: '#0d3b1e',
       soft: '#2b5238',
       button: '#0d3b1e',

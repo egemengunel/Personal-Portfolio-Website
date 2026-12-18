@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
+import { AppPage } from './AppPage';
 import type { AppSlug, LabApp } from './apps';
 
 /** A spring with no bounce. A higher speed settles sooner. */
@@ -110,20 +110,22 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
   const shell = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLImageElement>(null);
+  const turn = useRef<HTMLDivElement>(null);
+  const under = useRef<HTMLImageElement>(null);
   const { world } = app;
 
   useLayoutEffect(() => {
     const home = document.querySelector<HTMLElement>('.lh main');
 
     const paint = () => {
-      if (!root.current || !scrim.current || !shell.current || !page.current || !art.current) return;
+      if (!root.current || !scrim.current || !shell.current || !page.current || !art.current || !turn.current || !under.current) return;
       const t = size.get();
       const q = place.get();
       const h = away.get();
 
       if (reduced) {
         root.current.style.opacity = String(t);
-        art.current.style.visibility = 'hidden';
+        art.current.style.visibility = under.current.style.visibility = 'hidden';
         return;
       }
 
@@ -149,7 +151,8 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
 
       // Landed: the real icon is in exactly this spot, so hand over to it.
       const landed = closing.current && t === 0 && q === 0;
-      root.current.style.visibility = landed ? 'hidden' : 'visible';
+      // Opacity, because the parts inside set their own visibility and would stay behind.
+      root.current.style.opacity = landed ? '0' : '';
       const icon = homeIcon(app.slug);
       if (icon) icon.style.opacity = landed ? '' : '0';
 
@@ -158,8 +161,9 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
       const pinch = toward * 0.1 * (Math.min(w, tall) / w) * 4 * t * (1 - t);
       const s = shell.current.style;
       s.clipPath = full ? 'none' : `path("${outline(cx, cy, w, tall, radius, pinch)}")`;
-      s.transformOrigin = `${cx}px ${cy}px`;
-      s.transform = full ? 'none' : `rotate(${from.angle * (1 - ramp(t, 0, 0.35))}deg)`;
+      const turned = turn.current.style;
+      turned.transformOrigin = `${cx}px ${cy}px`;
+      turned.transform = full ? 'none' : `rotate(${from.angle * (1 - ramp(t, 0, 0.35))}deg)`;
 
       // The whole page, scaled to cover the window and pinned to its top edge.
       const scale = Math.max(w / W, tall / H);
@@ -174,12 +178,13 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
       a.opacity = String(1 - ramp(t, 0.04, 0.15));
       a.visibility = t > 0.15 ? 'hidden' : 'visible';
 
-      // Wear the icon's own shadow near the icon, so nothing pops at the swap.
-      const shade = 1 - ramp(t, 0, 0.2);
-      root.current.style.filter =
-        shade === 0
-          ? ''
-          : `drop-shadow(0 1px 2px rgb(27 27 31 / ${0.15 * shade})) drop-shadow(0 12px 14px rgb(27 27 31 / ${0.2 * shade}))`;
+      // A copy of the icon lies under the window and casts the icon's own shadow. It is
+      // outside the clip and tilts with the window, so nothing changes at the swap.
+      const u = under.current.style;
+      u.width = u.height = a.width;
+      u.transform = a.transform;
+      u.opacity = String(1 - ramp(t, 0.06, 0.3));
+      u.visibility = t > 0.3 ? 'hidden' : 'visible';
     };
 
     // Three springs tick in each frame. Draw once, after all of them.
@@ -243,78 +248,16 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
         tabIndex={-1}
         style={{ zIndex: 50 + id, color: world.ink, pointerEvents: phase === 'open' ? 'auto' : 'none' }}
       >
-        <div className="world-window" ref={shell}>
-          <div className="world-page" ref={page} style={{ background: world.bg }}>
-            <div className="world-content">
-              <section className="world-first">
-                <div className="world-copy">
-                  <p className="world-name">
-                    <img src={app.icon} alt="" />
-                    <span>
-                      {app.name}
-                      <small style={{ color: world.soft }}>{app.kind}</small>
-                    </span>
-                  </p>
-                  <h1>{app.decision}</h1>
-                  <p className="world-body" style={{ color: world.soft }}>
-                    {app.body}
-                  </p>
-                  <div className="world-actions">
-                    {app.caseStudy && (
-                      <Link
-                        to={app.caseStudy}
-                        className="pill"
-                        style={{ background: world.button, color: world.onButton }}
-                      >
-                        Read the case study
-                      </Link>
-                    )}
-                    <a
-                      href={app.appStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pill"
-                      style={
-                        app.caseStudy
-                          ? { boxShadow: `inset 0 0 0 1.5px ${world.ink}` }
-                          : { background: world.button, color: world.onButton }
-                      }
-                    >
-                      App Store
-                    </a>
-                    {!app.caseStudy && <span style={{ color: world.soft }}>Case study coming</span>}
-                  </div>
-                </div>
-
-                <div className="world-panels" tabIndex={0} aria-label={`${app.name} screens`}>
-                  {app.panels.map((src, i) => (
-                    <img
-                      key={src}
-                      src={src}
-                      alt={`${app.name} App Store screen ${i + 1}`}
-                      draggable={false}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              <section className="world-latest">
-                <h2>New in {app.version}</h2>
-                <div>
-                  <p>{app.latest}</p>
-                  <dl>
-                    {app.facts.map(([label, value]) => (
-                      <div key={label}>
-                        <dt style={{ color: world.soft }}>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </section>
+        <div className="world-turn" ref={turn}>
+          <img ref={under} className="world-art world-under" src={app.icon} alt="" />
+          <div className="world-window" ref={shell}>
+            <div className="world-page" ref={page} style={{ background: world.bg }}>
+              <div className="world-content">
+                <AppPage app={app} />
+              </div>
             </div>
+            <img ref={art} className="world-art" src={app.icon} alt="" />
           </div>
-          <img ref={art} className="world-art" src={app.icon} alt="" />
         </div>
       </div>
     </>

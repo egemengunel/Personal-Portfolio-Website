@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { APPS, type AppSlug } from './apps';
+import { file } from './files';
 import { ContactLinks, Experience, type HomeProps } from './shared';
+
+/** The first picture of each app page. Small, and fetched early so an app never opens onto nothing. */
+const FIRST_PICTURES = ['film/collections.webp', 'film/cosmo.webp', 'film/meadow.webp', 'rooms/living-before-s.webp'];
 
 const SPRING = { type: 'spring', stiffness: 260, damping: 20 } as const;
 
@@ -20,6 +24,11 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
   const py = useMotionValue(0);
   const rotateY = useSpring(useTransform(px, [-1, 1], [-14, 14]), { stiffness: 80, damping: 16 });
   const rotateX = useSpring(useTransform(py, [-1, 1], [10, -10]), { stiffness: 80, damping: 16 });
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => FIRST_PICTURES.forEach((name) => (new Image().src = file(name))), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   // An open app has to close onto a level, resting icon.
   useEffect(() => {
@@ -94,12 +103,12 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16 }}
           >
-            {activeApp ? `${activeApp.name}. ${activeApp.decision}` : 'Four apps on the App Store. Tap one.'}
+            {activeApp ? `${activeApp.name}. ${activeApp.headline}` : 'Four apps on the App Store. Open one.'}
           </motion.span>
         </p>
 
         <h1>Egemen Günel</h1>
-        <p className="cluster-line">I design iOS apps, then I build them.</p>
+        <p className="cluster-line">Designed and engineered for iPhone.</p>
         <ContactLinks />
       </section>
       <Experience />
