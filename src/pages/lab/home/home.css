@@ -65,6 +65,8 @@
 .world-page { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .world-content { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; }
 .world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
+/* See Rehearsal. Not quite zero, or nothing would be drawn. */
+.rehearsal { position: fixed; inset: 0; z-index: 40; overflow: hidden; opacity: .002; filter: blur(14px); pointer-events: none; }
 /* One app page. The stage fills the first screen and melts into the world's color. */
 .stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 124px; }
 .stage-media { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
@@ -108,11 +110,17 @@
 .rooms:has(:focus-visible) .rooms-line span { outline: 3px solid #fff; outline-offset: 4px; }
 
 /* Antenna: the title sits in the sky, above the flowers. */
-.stage-antenna { padding-bottom: 41svh; }
+/* The hills start right under the buttons, and the stems run just past the fold. The film's sky is carried up to the top. */
+@media (min-width: 961px) and (min-aspect-ratio: 5001 / 4000) {
+  .stage-antenna { --film: max(80svh, 43vw); --low: calc(var(--film) * .31 - 14.5svh); margin-bottom: calc(var(--low) * .5); }
+  .stage-antenna .stage-media { bottom: calc(var(--low) * -1); background: #fee1d3; }
+  .stage-antenna .stage-film video { position: absolute; left: 0; bottom: 0; height: var(--film); -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }
+}
 /* The grass is already the page color, so only its last bit needs to fade. */
 .stage-antenna .stage-media { -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
 /* Haze behind the title, so a passing bee never makes it hard to read. */
-.stage-antenna .stage-media::after { content: ''; position: absolute; inset: 0 42% 38% 0; background: radial-gradient(closest-side, #f9e5d6 55%, #f9e5d600); scale: 1.15 1.1; }
+.stage-antenna .stage-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#fee1d3 25svh, #fae2d3 55svh, #f8e4d4 80svh); -webkit-mask-image: linear-gradient(transparent 20svh, #000 30svh, #000 80svh, transparent 86svh), linear-gradient(90deg, #000 54%, transparent 63%); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent 20svh, #000 30svh, #000 80svh, transparent 86svh), linear-gradient(90deg, #000 54%, transparent 63%); mask-composite: intersect; }
+.stage-antenna .stage-copy { max-width: 1120px; }
 
 /* Chapters */
 .chapter { padding: clamp(64px, 11vh, 130px) max(24px, 5vw) 0; }

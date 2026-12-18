@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { AppPage } from './AppPage';
 import type { AppSlug, LabApp } from './apps';
+import { Settled } from './media';
 
 /** A spring with no bounce. A higher speed settles sooner. */
 const spring = (speed: number) =>
@@ -113,6 +114,7 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
   const turn = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLImageElement>(null);
   const { world } = app;
+  const [landed, setLanded] = useState(false);
 
   useLayoutEffect(() => {
     const home = document.querySelector<HTMLElement>('.lh main');
@@ -219,6 +221,8 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
     let live = true;
     let timer = 0;
     if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
+    // The rest of the page arrives once nothing is moving, in slices that never block a frame.
+    if (phase === 'open') Promise.all(run).then(() => live && startTransition(() => setLanded(true)));
     // A covered app finishes opening underneath, then goes once it is out of sight.
     if (phase === 'covered') timer = window.setTimeout(() => onGone(id), 700);
     return () => {
@@ -253,7 +257,9 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
           <div className="world-window" ref={shell}>
             <div className="world-page" ref={page} style={{ background: world.bg }}>
               <div className="world-content">
-                <AppPage app={app} />
+                <Settled.Provider value={landed && phase === 'open'}>
+                  <AppPage app={app} full={landed} />
+                </Settled.Provider>
               </div>
             </div>
             <img ref={art} className="world-art" src={app.icon} alt="" />

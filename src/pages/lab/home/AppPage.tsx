@@ -78,7 +78,8 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>Styles melt into the photo.</h2>
           <p className="chapter-text">
-            Everything happens on one screen. Each style and color you pick fuses onto your room like a drop of glass.
+            Pick a style or a color and it fuses onto your room like a drop of glass. Then they all melt together into a
+            ring of color, and the design begins.
           </p>
         </div>
         <Film name="melt" className="orb" />
@@ -100,8 +101,8 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>The new room opens from the center.</h2>
           <p className="chapter-text">
-            The colors you picked circle the photo while the design is made. Then it bursts open and a ripple runs through
-            it. All of it is drawn in Metal.
+            A flash, a ripple, and the room you had becomes the room you wanted. The melt, the ring and the ripple are all
+            drawn in Metal.
           </p>
         </div>
       </section>
@@ -199,7 +200,8 @@ const CRAFT: Record<AppSlug, [title: string, text: string][]> = {
   ],
 };
 
-export function AppPage({ app }: { app: LabApp }) {
+/** Only the first screen exists until the app has landed, so opening it stays light. */
+export function AppPage({ app, full }: { app: LabApp; full: boolean }) {
   const { world } = app;
   const out = { target: '_blank', rel: 'noopener noreferrer' };
   return (
@@ -236,6 +238,16 @@ export function AppPage({ app }: { app: LabApp }) {
         </div>
       </section>
 
+      {full && <Chapters app={app} />}
+    </>
+  );
+}
+
+function Chapters({ app }: { app: LabApp }) {
+  const { world } = app;
+  const out = { target: '_blank', rel: 'noopener noreferrer' };
+  return (
+    <>
       {CHAPTERS[app.slug]}
 
       <section className="chapter craft">

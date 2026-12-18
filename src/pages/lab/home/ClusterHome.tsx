@@ -2,10 +2,57 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { APPS, type AppSlug } from './apps';
 import { file } from './files';
+import { AppPage } from './AppPage';
+import { picture, Settled } from './media';
 import { ContactLinks, Experience, type HomeProps } from './shared';
 
-/** The first picture of each app page. Small, and fetched early so an app never opens onto nothing. */
-const FIRST_PICTURES = ['film/collections.webp', 'film/cosmo.webp', 'film/meadow.webp', 'rooms/living-before-s.webp'];
+/**
+ * Gets the first screen of every app ready while the visitor looks at the icons, so
+ * the very first tap is as smooth as the tenth. Holding on to the images keeps them decoded.
+ */
+const ready: HTMLImageElement[] = [];
+
+function warmUp() {
+  if (ready.length) return;
+  const films: { src: string; srcSet?: string; sizes?: string }[] = ['collections', 'cosmo', 'meadow'].map((name) => ({
+    src: file(`film/${name}.webp`),
+  }));
+  for (const source of [...films, picture('living-before'), picture('living-after')]) {
+    const image = new Image();
+    // srcset and sizes first, or the browser fetches src as well.
+    if (source.srcSet) Object.assign(image, { sizes: source.sizes, srcset: source.srcSet });
+    image.src = source.src;
+    image.decode().catch(() => {});
+    ready.push(image);
+  }
+}
+
+/**
+ * Draws the first screen of each app once, too faint to see, one at a time. The browser
+ * prepares its text, masks and blur on the first drawing, and that must not be the animation.
+ */
+function Rehearsal() {
+  const [step, setStep] = useState(-1);
+  useEffect(() => {
+    if (rehearsed.done) return;
+    // The icons have finished arriving by the first step.
+    const timer = window.setTimeout(() => {
+      if (step >= APPS.length) rehearsed.done = true;
+      setStep(step + 1);
+    }, step < 0 ? 900 : 160);
+    return () => clearTimeout(timer);
+  }, [step]);
+  const app = APPS[step];
+  if (!app || rehearsed.done) return null;
+  return (
+    <div className="rehearsal" aria-hidden="true" {...{ inert: '' }} style={{ background: app.world.bg, color: app.world.ink }}>
+      <Settled.Provider value={false}>
+        <AppPage key={app.slug} app={app} full={false} />
+      </Settled.Provider>
+    </div>
+  );
+}
+const rehearsed = { done: false };
 
 const SPRING = { type: 'spring', stiffness: 260, damping: 20 } as const;
 
@@ -26,7 +73,8 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
   const rotateX = useSpring(useTransform(py, [-1, 1], [10, -10]), { stiffness: 80, damping: 16 });
 
   useEffect(() => {
-    const timer = window.setTimeout(() => FIRST_PICTURES.forEach((name) => (new Image().src = file(name))), 1500);
+    // Right after the icons, and never in their way.
+    const timer = window.setTimeout(warmUp, 400);
     return () => clearTimeout(timer);
   }, []);
 
@@ -112,6 +160,7 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
         <ContactLinks />
       </section>
       <Experience />
+      {!paused && !reduced && <Rehearsal />}
     </div>
   );
 }

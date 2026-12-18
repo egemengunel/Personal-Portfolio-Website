@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { animate, useReducedMotion } from 'framer-motion';
 import { file } from './files';
 
 const SMALL = '(max-width: 820px)';
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
+
+/** False while the app is opening or closing. Films hold still then, so the animation has the device to itself. */
+export const Settled = createContext(true);
 
 /**
  * A silent loop. The browser takes the first version it can play: AV1, or H.264
@@ -13,10 +16,11 @@ const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
 export function Film({ name, className = 'film' }: { name: string; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
+  const settled = useContext(Settled);
 
   useEffect(() => {
     const el = video.current;
-    if (!el || reduced) return;
+    if (!el || reduced || !settled) return;
     const watch = new IntersectionObserver(
       ([entry]) => {
         // Play can be refused, in battery saver for one. The poster stays up then.
@@ -26,8 +30,11 @@ export function Film({ name, className = 'film' }: { name: string; className?: s
       { rootMargin: '200px' }
     );
     watch.observe(el);
-    return () => watch.disconnect();
-  }, [reduced]);
+    return () => {
+      watch.disconnect();
+      el.pause();
+    };
+  }, [reduced, settled]);
 
   return (
     <video ref={video} className={className} poster={file(`film/${name}.webp`)} muted loop playsInline preload="none" aria-hidden="true">
@@ -41,7 +48,7 @@ export function Film({ name, className = 'film' }: { name: string; className?: s
 
 const ROOMS = ['living', 'kitchen', 'empty', 'exterior'];
 
-const picture = (name: string) => ({
+export const picture = (name: string) => ({
   src: file(`rooms/${name}.webp`),
   srcSet: `${file(`rooms/${name}-s.webp`)} 1000w, ${file(`rooms/${name}.webp`)} 2000w`,
   // Cropped to fill the stage, so it is wider than the screen when the screen is tall.
