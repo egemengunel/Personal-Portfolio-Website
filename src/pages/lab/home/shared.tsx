@@ -1,5 +1,6 @@
-import { CV_URL } from '../../../data/identity';
 import { EXPERIENCE, type AppSlug } from './apps';
+
+const EMAIL = 'mailto:egemengunel@gmail.com';
 
 export interface HomeProps {
   onOpen: (slug: AppSlug) => void;
@@ -9,13 +10,14 @@ export interface HomeProps {
   stack: AppSlug[];
 }
 
+/**
+ * No CV here on purpose. There is one per role and country, and they differ, so
+ * each person gets theirs by email instead of finding someone else's.
+ */
 export function ContactLinks() {
   return (
     <p className="links">
-      <a href={CV_URL} target="_blank" rel="noopener noreferrer">
-        Résumé
-      </a>
-      <a href="mailto:egemengunel@gmail.com">Email</a>
+      <a href={EMAIL}>Email</a>
       <a href="https://github.com/egemengunel" target="_blank" rel="noopener noreferrer">
         GitHub
       </a>
@@ -30,7 +32,7 @@ export function ContactLinks() {
 export function Experience() {
   return (
     <section className="experience" id="experience">
-      <h2>Where I have worked</h2>
+      <h2>Experience</h2>
       <ul>
         {EXPERIENCE.map((item) => (
           <li key={item.what}>
@@ -43,7 +45,10 @@ export function Experience() {
         ))}
       </ul>
       <footer>
-        <p>Open to iOS, design engineering and product design roles.</p>
+        <p>
+          Open to iOS, design engineering and product design roles in Germany and Poland.{' '}
+          <a href={EMAIL}>Email me</a> and I’ll send my CV.
+        </p>
         <ContactLinks />
       </footer>
     </section>

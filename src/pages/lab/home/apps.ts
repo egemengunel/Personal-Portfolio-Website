@@ -155,6 +155,11 @@ export const EXPERIENCE = [
     detail: 'Real-time chat that reconnects on its own, and a Facebook event import that grew listings by 40%. Nuxt, Vue, TypeScript.',
   },
   {
+    when: 'Sep 2024',
+    what: 'First place, AI campaign program',
+    detail: 'Lucerne University of Applied Sciences.',
+  },
+  {
     when: '2022 to 2026',
     what: 'Computer Engineering, Opole University of Technology',
     detail: 'My thesis was Coughylyzer, a cough classifier that runs on the phone and tells you how unsure it is.',

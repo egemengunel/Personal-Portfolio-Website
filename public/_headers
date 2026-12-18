@@ -13,3 +13,8 @@
 # Listed after /* so it wins for asset paths.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The branch preview is public but unfinished, so keep it out of search results.
+# The full address limits this to the preview. The live site is not affected.
+https://preview.egemengunel.com/*
+  X-Robots-Tag: noindex
