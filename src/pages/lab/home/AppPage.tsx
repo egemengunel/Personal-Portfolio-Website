@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { AppSlug, LabApp } from './apps';
+import { APPS, type AppSlug, type LabApp } from './apps';
 import { AntennaTiles } from './AntennaTiles';
 import { file } from './files';
 import { Film, Rooms } from './media';
@@ -201,7 +201,7 @@ const CRAFT: Record<AppSlug, [title: string, text: string][]> = {
 };
 
 /** Only the first screen exists until the app has landed, so opening it stays light. */
-export function AppPage({ app, full }: { app: LabApp; full: boolean }) {
+export function AppPage({ app, full, onNext }: { app: LabApp; full: boolean; onNext?: (slug: AppSlug) => void }) {
   const { world } = app;
   const out = { target: '_blank', rel: 'noopener noreferrer' };
   return (
@@ -239,6 +239,7 @@ export function AppPage({ app, full }: { app: LabApp; full: boolean }) {
       </section>
 
       {full && <Chapters app={app} />}
+      {full && onNext && <NextApp app={APPS[(APPS.indexOf(app) + 1) % APPS.length]} onOpen={onNext} />}
     </>
   );
 }
@@ -299,5 +300,25 @@ function Chapters({ app }: { app: LabApp }) {
         )}
       </section>
     </>
+  );
+}
+
+/** The next app waits at the end of the page, on its own color. It opens out of this icon. */
+function NextApp({ app, onOpen }: { app: LabApp; onOpen: (slug: AppSlug) => void }) {
+  return (
+    <button
+      className="next-app"
+      style={{ background: app.world.bg, color: app.world.ink }}
+      aria-label={`Next app: ${app.name}, ${app.kind}`}
+      onClick={() => onOpen(app.slug)}
+    >
+      <span>
+        <span className="next-label" style={{ color: app.world.soft }}>
+          Next app
+        </span>
+        <span className="next-name">{app.name}</span>
+      </span>
+      <img data-next-icon={app.slug} src={app.icon} alt="" draggable={false} style={{ transform: `rotate(${app.tilt}deg)` }} />
+    </button>
   );
 }

@@ -41,7 +41,7 @@ function poseOf(icon: HTMLElement | null): Pose {
 
 const homeIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-home-icon="${slug}"] img`);
 
-const dockIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-dock-icon="${slug}"] img`);
+const nextIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-next-icon="${slug}"]`);
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before `from`, 1 after `to`. */
@@ -75,17 +75,18 @@ function outline(cx: number, cy: number, w: number, h: number, radius: number, p
 export interface Visit {
   id: number;
   app: LabApp;
-  /** Opened over another app, so it grows out of the dock. */
-  fromDock: boolean;
+  /** Opened over another app, so it grows out of the icon at the end of that page. */
+  fromNext: boolean;
 }
 
 interface AppWorldProps {
   visit: Visit;
-  /** Covered means another app was opened over this one from the dock. */
+  /** Covered means another app was opened over this one. */
   phase: 'open' | 'covered' | 'closing';
   /** The newest visit. Only that one moves the home page. */
   leads: boolean;
   onClose: () => void;
+  onNext: (slug: AppSlug) => void;
   /** Closed or fully covered, so it can be unmounted. */
   onGone: (id: number) => void;
 }
@@ -95,13 +96,13 @@ interface AppWorldProps {
  * itself that scales with the window and stays sharp. The icon shows only for
  * the first and last few frames. The home page behind shrinks, dims and blurs.
  */
-export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps) {
-  const { id, app, fromDock } = visit;
+export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWorldProps) {
+  const { id, app, fromNext } = visit;
   const reduced = useReducedMotion();
   // 0 is the icon and 1 is full screen, for the size, the position and the home page.
   const size = useMotionValue(0);
   const place = useMotionValue(0);
-  const away = useMotionValue(fromDock ? 1 : 0);
+  const away = useMotionValue(fromNext ? 1 : 0);
   const pose = useRef<Pose | null>(null);
   const closing = useRef(false);
   const leading = useRef(leads);
@@ -137,11 +138,11 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
         home.style.transform = still ? '' : `scale(${mix(1, 0.94, h)})`;
         home.style.filter = still ? '' : `blur(${h * 14}px)`;
       }
-      scrim.current.style.opacity = String((fromDock && !closing.current ? t : h) * 0.3);
+      scrim.current.style.opacity = String((fromNext && !closing.current ? t : h) * 0.3);
 
       // Closing follows the live icon, which may still be settling.
       if (closing.current) pose.current = poseOf(homeIcon(app.slug));
-      const from = (pose.current ??= poseOf(fromDock ? dockIcon(app.slug) : homeIcon(app.slug)));
+      const from = (pose.current ??= poseOf(fromNext ? nextIcon(app.slug) : homeIcon(app.slug)));
       const W = window.innerWidth;
       const H = window.innerHeight;
       const full = t === 1 && q === 1;
@@ -206,7 +207,7 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
       if (home && leading.current) home.style.transform = home.style.filter = '';
       homeIcon(app.slug)?.style.removeProperty('opacity');
     };
-  }, [app.slug, fromDock, size, place, away, reduced]);
+  }, [app.slug, fromNext, size, place, away, reduced]);
 
   useEffect(() => {
     closing.current = phase === 'closing';
@@ -234,8 +235,7 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
 
   useEffect(() => {
     if (phase !== 'open') return;
-    // Someone moving through the dock by keyboard keeps their place in it.
-    if (!document.activeElement?.closest('.dock')) root.current?.focus({ preventScroll: true });
+    root.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -256,9 +256,9 @@ export function AppWorld({ visit, phase, leads, onClose, onGone }: AppWorldProps
           <img ref={under} className="world-art world-under" src={app.icon} alt="" />
           <div className="world-window" ref={shell}>
             <div className="world-page" ref={page} style={{ background: world.bg }}>
-              <div className="world-content">
+              <div className="world-content" data-page={app.slug}>
                 <Settled.Provider value={landed && phase === 'open'}>
-                  <AppPage app={app} full={landed} />
+                  <AppPage app={app} full={landed} onNext={onNext} />
                 </Settled.Provider>
               </div>
             </div>

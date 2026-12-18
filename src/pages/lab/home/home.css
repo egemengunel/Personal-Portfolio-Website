@@ -15,7 +15,7 @@
 .lh *, .lh *::before, .lh *::after { min-width: 0; }
 .lh h1, .lh h2, .lh h3 { text-wrap: balance; }
 .lh p { text-wrap: pretty; }
-.lh button { color: inherit; font: inherit; }
+:where(.lh button) { color: inherit; font: inherit; }
 .lh :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 .lh .links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
@@ -68,7 +68,7 @@
 /* See Rehearsal. Not quite zero, or nothing would be drawn. */
 .rehearsal { position: fixed; inset: 0; z-index: 40; overflow: hidden; opacity: .002; filter: blur(14px); pointer-events: none; }
 /* One app page. The stage fills the first screen and melts into the world's color. */
-.stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 124px; }
+.stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 96px; }
 .stage-media { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
 .stage-media video, .stage-media img { width: 100%; height: 100%; object-fit: cover; }
 /*
@@ -86,7 +86,7 @@
 .world h1 span { display: inline-block; }
 .stage-body { max-width: 46ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.45; }
 .world-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; }
-.world-actions .plain { padding: 12px 10px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.world-actions .plain { padding: 12px 0; margin-left: 6px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 /* Pictures fly past behind the title, so the dark gathers there. */
 .stage-cosmo-papers .stage-media::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 75% at 12% 72%, #04050fe0 25%, #04050f00 100%); }
@@ -112,7 +112,7 @@
 /* Antenna: the title sits in the sky, above the flowers. */
 /* The hills start right under the buttons, and the stems run just past the fold. The film's sky is carried up to the top. */
 @media (min-width: 961px) and (min-aspect-ratio: 5001 / 4000) {
-  .stage-antenna { --film: max(80svh, 43vw); --low: calc(var(--film) * .31 - 14.5svh); margin-bottom: calc(var(--low) * .5); }
+  .stage-antenna { --film: max(80svh, 43vw); --low: calc(var(--film) * .31 - 14.5svh + 28px); margin-bottom: calc(var(--low) * .5); }
   .stage-antenna .stage-media { bottom: calc(var(--low) * -1); background: #fee1d3; }
   .stage-antenna .stage-film video { position: absolute; left: 0; bottom: 0; height: var(--film); -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }
 }
@@ -171,7 +171,7 @@
 
 .craft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 3.5vw, 60px); }
 .craft p { margin-top: 12px; }
-.world-end { padding: clamp(72px, 12vh, 150px) max(24px, 5vw) 150px; }
+.world-end { padding: clamp(72px, 12vh, 150px) max(24px, 5vw) clamp(56px, 9vh, 110px); }
 .world-end dl { display: flex; flex-wrap: wrap; gap: 18px 48px; margin-top: 32px; }
 .world-end dt { font-size: 15px; }
 .world-end dd { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
@@ -184,33 +184,42 @@
 /* Lucid ends in the pink of its icon. */
 .end-lucid { background: linear-gradient(transparent, #ff9fc0); }
 
-/* Above every app, and the buttons touch, so there is no dead space between icons. */
-.dock { position: fixed; z-index: 10000; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; padding: 4px; border-radius: 26px; background: #ffffffd9; color: #1b1b1f; box-shadow: 0 12px 32px -10px #0006, inset 0 0 0 1px #fff; }
-.dock button { width: 58px; height: 58px; padding: 5px; border-radius: 22px; flex: none; touch-action: manipulation; }
-.dock button:focus-visible { outline-offset: -3px; }
+/* The page ends on the next app, in that app's color. */
+.next-app { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: clamp(36px, 6vh, 64px) max(24px, 5vw); text-align: left; touch-action: manipulation; }
+.lh .next-app:focus-visible { outline-offset: -8px; }
+.next-app > img { flex: none; width: clamp(84px, 9vw, 132px); aspect-ratio: 1; filter: var(--icon-shadow); transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); }
+.next-app:hover > img { scale: 1.08; }
+.next-app:active > img { filter: brightness(.72) var(--icon-shadow); }
+.next-label, .next-name { display: block; }
+.next-name { font: 400 clamp(44px, 7vw, 104px)/1 var(--serif); letter-spacing: -.035em; margin-top: 4px; }
+
+/* The header lies over the page, and turns into a thin pane of the page's color once something scrolls under it. */
+.app-header { position: fixed; z-index: 10000; inset: 0 0 auto; padding: env(safe-area-inset-top) calc(max(24px, 5vw) - 8px) 0; pointer-events: none; }
+.app-header-pane { position: absolute; inset: 0; opacity: 0; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s; }
+.app-header[data-over='true'] .app-header-pane { opacity: 1; }
+.app-header button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 8px; font: 400 25px/1 var(--serif); letter-spacing: -.01em; pointer-events: auto; touch-action: manipulation; }
+.lh .app-header button:focus-visible { outline-offset: -8px; }
+.app-header svg { width: 22px; height: 22px; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
+.app-header button:hover svg { translate: -4px 0; }
 /* Hidden once faded, so it cannot be clicked or tabbed to from the home page. */
-.dock[data-open='false'] { visibility: hidden; pointer-events: none; transition: visibility 0s .15s; }
-/* The icon lifts, not the button. A button that moves slips out from under the pointer. */
-.dock img { width: 100%; height: 100%; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
-.dock button:hover img { transform: translateY(-5px) scale(1.08); }
-.dock button:active img { filter: brightness(.72); }
-.dock-dot { position: absolute; left: 30.5px; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; pointer-events: none; }
-.dock-rule { width: 1px; margin: 0 5px; height: 32px; background: #1b1b1f33; }
-.dock .dock-close { display: grid; place-items: center; font-size: 24px; }
+.app-header[data-open='false'] { visibility: hidden; transition: visibility 0s .15s; }
+.app-header[data-open='false'] button { pointer-events: none; }
+/* A light ceiling or a passing picture must not swallow the header. */
+.stage-homesketch .stage-media::before, .stage-cosmo-papers .stage-media::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; pointer-events: none; background: linear-gradient(#5e1f0bb8, #5e1f0b00); }
+.stage-cosmo-papers .stage-media::before { background: linear-gradient(#04050fcc, #04050f00); }
 
 /* With less room across, the film takes the top half and the title sits under it. */
 @media (max-width: 960px), (max-aspect-ratio: 5 / 4) {
-  .stage { padding-bottom: 110px; padding-top: 46svh; justify-content: flex-start; }
+  .stage { padding-bottom: 40px; padding-top: 46svh; justify-content: flex-start; }
   .stage-media { bottom: auto; height: 52svh; }
   .stage-film video, .stage-antenna .stage-film video { object-position: 50% 50%; }
   .stage-antenna .stage-film video { object-position: 68% 50%; }
   .stage-lucid .stage-film video { right: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(112vw, 58svh); }
   .rooms-shade, .stage-media::after { display: none; }
+  .world-actions .plain:nth-child(3) { margin-left: 0; }
   .rooms-line span { top: 46%; }
   /* Just small enough for one sentence a line. */
   .stage-antenna h1 { font-size: min(12.2vw, 66px); }
-  /* Third in the row, it would land behind the dock. It is at the end of the page too. */
-  .world-actions .plain:nth-child(3) { display: none; }
 }
 
 @media (max-width: 820px) {

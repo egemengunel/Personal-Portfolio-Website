@@ -29,8 +29,8 @@ export interface LabApp {
   site: string;
   /** Null until the case study exists. */
   caseStudy: string | null;
-  /** The app's own world: page color, ink, and the button that sits on it. */
-  world: { bg: string; ink: string; soft: string; button: string; onButton: string };
+  /** The app's own world: page color, the same as one flat color, ink, and the button that sits on it. */
+  world: { bg: string; base: string; ink: string; soft: string; button: string; onButton: string };
 }
 
 export const APPS: LabApp[] = [
@@ -55,6 +55,7 @@ export const APPS: LabApp[] = [
     world: {
       // The ground color in the PortfolioFilms project. The films are drawn on it.
       bg: '#fddcd1',
+      base: '#fddcd1',
       ink: '#4a0f2c',
       soft: '#6f2446',
       button: '#4a0f2c',
@@ -81,6 +82,7 @@ export const APPS: LabApp[] = [
     caseStudy: null,
     world: {
       bg: 'radial-gradient(120% 90% at 70% 45%, #dd7446 0%, #c4532d 45%, #a03c20 100%)',
+      base: '#c4532d',
       ink: '#ffffff',
       soft: '#fff1ea',
       button: '#ffffff',
@@ -107,6 +109,7 @@ export const APPS: LabApp[] = [
     caseStudy: '/case-studies/cosmo-papers',
     world: {
       bg: 'radial-gradient(110% 90% at 75% 20%, #27306b 0%, #0d1033 45%, #04050f 100%)',
+      base: '#0a0c26',
       ink: '#ffffff',
       soft: '#c9cdea',
       button: '#ffffff',
@@ -133,6 +136,7 @@ export const APPS: LabApp[] = [
     caseStudy: '/case-studies/antenna',
     world: {
       bg: '#a2d393',
+      base: '#a2d393',
       ink: '#0d3b1e',
       soft: '#2b5238',
       button: '#0d3b1e',

@@ -8,10 +8,10 @@ import { useDocumentMeta } from '../../../hooks/useDocumentMeta';
 import { APPS, getApp, type AppSlug } from './apps';
 import { AppWorld, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
-import { Dock } from './Dock';
+import { AppHeader } from './AppHeader';
 
 /** Going home, anything another app was opened over is out of sight and can go. */
-const uncovered = (visits: Visit[]) => visits.filter((_, i) => !visits[i + 1]?.fromDock);
+const uncovered = (visits: Visit[]) => visits.filter((_, i) => !visits[i + 1]?.fromNext);
 
 /**
  * The homepage prototype at /lab/home: four app icons, tap one and it opens.
@@ -22,7 +22,7 @@ export default function HomeLab() {
   const app = getApp(params.get('app'));
 
   // Every app on screen, oldest first: the open one, plus any still closing or being covered.
-  const [visits, setVisits] = useState<Visit[]>(() => (app ? [{ id: 1, app, fromDock: false }] : []));
+  const [visits, setVisits] = useState<Visit[]>(() => (app ? [{ id: 1, app, fromNext: false }] : []));
   // The last opened app stays on top of the pile, so it lands above its neighbors.
   const [stack, setStack] = useState<AppSlug[]>(() => APPS.map((a) => a.slug));
   const [shown, setShown] = useState(app);
@@ -35,7 +35,7 @@ export default function HomeLab() {
       setStack([...stack.filter((slug) => slug !== app.slug), app.slug]);
       // Tapping an app that is still closing turns it around. Anything else opens a new one.
       if (shown || top?.app !== app) {
-        setVisits([...visits, { id: (top?.id ?? 0) + 1, app, fromDock: shown !== null }]);
+        setVisits([...visits, { id: (top?.id ?? 0) + 1, app, fromNext: shown !== null }]);
       }
     }
   }
@@ -45,6 +45,8 @@ export default function HomeLab() {
 
   // The open app lives in the URL, so the back button closes it.
   const open = useCallback((slug: AppSlug) => setParams({ app: slug }), [setParams]);
+  // Moving on to the next app replaces this one, so back always leads home.
+  const next = useCallback((slug: AppSlug) => setParams({ app: slug }, { replace: true }), [setParams]);
   const close = useCallback(() => setParams({}), [setParams]);
 
   // Once the window has landed, hand focus back to the icon it came from.
@@ -77,14 +79,15 @@ export default function HomeLab() {
           <AppWorld
             key={visit.id}
             visit={visit}
-            phase={newest && app ? 'open' : visits[i + 1]?.fromDock ? 'covered' : 'closing'}
+            phase={newest && app ? 'open' : visits[i + 1]?.fromNext ? 'covered' : 'closing'}
             leads={newest}
             onClose={close}
+            onNext={next}
             onGone={gone}
           />
         );
       })}
-      <Dock open={app?.slug ?? null} onOpen={open} onClose={close} />
+      <AppHeader app={app} onClose={close} />
     </div>
   );
 }
