@@ -227,7 +227,7 @@ export function AppPage({ app, full, onNext }: { app: LabApp; full: boolean; onN
               App Store
             </a>
             {app.caseStudy && (
-              <Link to={app.caseStudy} className="pill" style={{ boxShadow: `inset 0 0 0 1.5px ${world.ink}` }}>
+              <Link to={app.caseStudy} state={{ from: app.slug }} className="pill" style={{ boxShadow: `inset 0 0 0 1.5px ${world.ink}` }}>
                 Case study
               </Link>
             )}
@@ -281,7 +281,7 @@ function Chapters({ app }: { app: LabApp }) {
           </li>
           {app.caseStudy && (
             <li>
-              <Link to={app.caseStudy}>
+              <Link to={app.caseStudy} state={{ from: app.slug }}>
                 Read how it was made <span>Case study</span>
               </Link>
             </li>

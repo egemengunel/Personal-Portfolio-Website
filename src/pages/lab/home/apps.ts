@@ -147,7 +147,7 @@ export const APPS: LabApp[] = [
 
 export const getApp = (slug: string | null) => APPS.find((a) => a.slug === slug) ?? null;
 
-export const EXPERIENCE = [
+export const EXPERIENCE: { when: string; what: string; detail: string; caseStudy?: string }[] = [
   {
     when: '2025 to now',
     what: 'Independent design and iOS engineer',
@@ -167,5 +167,6 @@ export const EXPERIENCE = [
     when: '2022 to 2026',
     what: 'Computer Engineering, Opole University of Technology',
     detail: 'My thesis was Coughylyzer, a cough classifier that runs on the phone and tells you how unsure it is.',
+    caseStudy: '/case-studies/coughylyzer',
   },
 ];

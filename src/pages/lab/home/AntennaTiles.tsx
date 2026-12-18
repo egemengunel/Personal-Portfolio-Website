@@ -23,7 +23,7 @@ const Tile = ({ className, icon, label, value, note, children }: TileProps) => (
 );
 
 /** A line that draws itself the first time it is seen. */
-function Curve({ d, width = 3.4, opacity = 1, delay = 0 }: { d: string; width?: number; opacity?: number; delay?: number }) {
+export function Curve({ d, width = 3.4, opacity = 1, delay = 0 }: { d: string; width?: number; opacity?: number; delay?: number }) {
   return (
     <motion.path
       d={d}

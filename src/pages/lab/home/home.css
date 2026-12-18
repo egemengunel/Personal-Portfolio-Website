@@ -34,7 +34,7 @@
 .experience h3 { font-weight: 600; font-size: 20px; line-height: 1.3; }
 .experience li p { margin-top: 6px; max-width: 60ch; opacity: .8; }
 .experience footer > p:first-child { max-width: 46ch; }
-.experience footer > p:first-child a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.experience footer > p:first-child a, .experience li a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .experience footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; border-top: 1px solid currentColor; padding-top: 20px; }
 
 /* Cluster */

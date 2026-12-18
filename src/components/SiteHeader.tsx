@@ -1,12 +1,6 @@
-import { NavLink, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { SocialLinks } from './SocialLinks';
 import { ROLE, CV_URL } from '../data/identity';
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  [
-    'text-[13px] sm:text-sm transition-colors whitespace-nowrap',
-    isActive ? 'text-gray-900 font-medium' : 'text-gray-400 hover:text-gray-700',
-  ].join(' ');
 
 export function SiteHeader() {
   return (
@@ -36,10 +30,6 @@ export function SiteHeader() {
 
         {/* Right — nav, resume, socials */}
         <nav className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-          <NavLink to="/case-studies" className={navLinkClass}>
-            Case Studies
-          </NavLink>
-
           <a
             href={CV_URL}
             target="_blank"

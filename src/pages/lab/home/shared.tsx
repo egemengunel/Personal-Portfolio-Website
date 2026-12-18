@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { EXPERIENCE, type AppSlug } from './apps';
 
 const EMAIL = 'mailto:egemengunel@gmail.com';
@@ -39,7 +40,17 @@ export function Experience() {
             <span className="experience-when">{item.when}</span>
             <div>
               <h3>{item.what}</h3>
-              <p>{item.detail}</p>
+              <p>
+                {item.detail}
+                {item.caseStudy && (
+                  <>
+                    {' '}
+                    <Link to={item.caseStudy} state={{ from: 'home' }}>
+                      Case study
+                    </Link>
+                  </>
+                )}
+              </p>
             </div>
           </li>
         ))}

@@ -51,33 +51,30 @@ to contain, the voice rules, and what never goes on the page.
 
 ### Case study page layout
 
-`CaseStudyDetail` is gallery-first: screens before prose, decision sections
-alternating sides, stack demoted to a closing "Built with" line. The pieces are
-in `src/components/caseStudy/`. Two decisions there are load-bearing:
+There is no page that lists case studies. Each one is reached from inside its app
+(`/lab/home?app=<slug>`), wears that app's colors from `src/pages/lab/home/apps.ts`,
+and its arrow leads back there. `/case-studies/<slug>` still works as a link of its
+own, because CVs use it; the bare `/case-studies` redirects to the apps. Coughylyzer
+is not one of the four apps, so it is linked from its line in Experience.
 
-- **The gallery sizes images by height, never width.** App Store sheets come as
-  one-panel (height/width ~2.2) and two-panel (~1.1) exports; a fixed-width card
-  renders the one-panel screens at double everything else's height. A fixed
-  height puts them on a shared baseline and lets width vary.
-- **`scroll-pl-*` must mirror the scroller's `px-*`.** With
-  `scroll-snap-type: x mandatory`, snapping aligns the first item to the
-  scrollport edge and scrolls the leading padding away, so the gutter silently
-  disappears and images touch the screen edge on mobile. `scroll-padding` moves
-  the snap origin inward — the CSS counterpart of a SwiftUI ScrollView's
-  horizontal safe-area inset. Change one value and you must change the other.
+The page is `src/pages/caseStudy/`. The first screen is the whole story for someone
+who skims (title, problem, approach, outcome, one screen), and under it every section
+is a title that opens. Three decisions there are load-bearing:
 
-The case study header carries no icon, eyebrow or date — title, tagline, and one
-quiet line of role plus links. App icons appear on the index cards only.
-
-Layout alternatives are prototyped at `/lab` (`src/pages/LayoutLab.tsx` plus
-`src/pages/lab/`), which is not linked from the nav and keeps its own mock copies
-on purpose, so experimenting there cannot break the real page.
+- **The second section starts open.** It is the strongest one by the writing guide,
+  and without it a reader who never clicks sees no work at all.
+- **Antenna's `widget-*` images are not shown.** `tiles.tsx` draws them in code,
+  keyed by file name, on one grid where a wide tile is exactly two small ones and
+  the gap. A chapter whose remaining media mixes tiles and images loses that grid.
+- **iOS Safari paints behind its bars with the html background**, so the page sets it
+  to the app's flat `base` color.
 
 ### Routing
 
 `BrowserRouter` in `main.tsx`; routes declared in `App.tsx` under a single
 `RootLayout` (`SiteHeader` + `<Outlet/>` + `Footer`). Page components live in
-`src/pages/` and are lazy-loaded except `Home`.
+`src/pages/` and are lazy-loaded except `Home`. The new homepage and the case studies
+sit outside `RootLayout` and bring their own header.
 
 `SiteHeader` is global (identity, nav, resume, socials). Homepage-only intro
 content lives in `HomeIntro` — keep that split; putting homepage copy back into

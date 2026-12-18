@@ -17,12 +17,6 @@ export function Footer() {
             <Link to="/" className="text-gray-400 hover:text-gray-700 transition-colors">
               Home
             </Link>
-            <Link
-              to="/case-studies"
-              className="text-gray-400 hover:text-gray-700 transition-colors"
-            >
-              Case Studies
-            </Link>
             <a
               href={CV_URL}
               target="_blank"
