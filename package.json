@@ -12,6 +12,8 @@
     "dev:clean": "npm run clean && npm run dev"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "framer-motion": "^10.16.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

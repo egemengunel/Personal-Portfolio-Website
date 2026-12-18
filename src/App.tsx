@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import RootLayout from './layouts/RootLayout';
@@ -8,11 +8,21 @@ const CaseStudiesIndex = lazy(() => import('./pages/CaseStudiesIndex'));
 const CaseStudyDetail = lazy(() => import('./pages/CaseStudyDetail'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const LayoutLab = lazy(() => import('./pages/LayoutLab'));
+const HomeLab = lazy(() => import('./pages/lab/home/HomeLab'));
 
 function App() {
   return (
     <ErrorBoundary>
       <Routes>
+        {/* Homepage prototypes. Outside RootLayout, because they replace it. */}
+        <Route
+          path="lab/home"
+          element={
+            <Suspense fallback={null}>
+              <HomeLab />
+            </Suspense>
+          }
+        />
         <Route element={<RootLayout />}>
           <Route index element={<Home />} />
           <Route path="case-studies" element={<CaseStudiesIndex />} />
