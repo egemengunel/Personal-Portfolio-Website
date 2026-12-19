@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { AppPage } from './AppPage';
 import type { AppSlug, LabApp } from './apps';
@@ -41,7 +42,14 @@ function poseOf(icon: HTMLElement | null): Pose {
 
 const homeIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-home-icon="${slug}"] img`);
 
-const nextIcon = (slug: AppSlug) => document.querySelector<HTMLElement>(`[data-next-icon="${slug}"]`);
+const nextIcon = (slug: AppSlug) =>
+  document.querySelector<HTMLElement>(`.world:not([aria-hidden='true']) [data-next-icon="${slug}"]`);
+
+/**
+ * How far away the home page is right now: 0 is home and 1 is behind an app. Shared, because a
+ * second app can open while the first is still closing, and both depend on it.
+ */
+const homePage = { away: 0 };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before `from`, 1 after `to`. */
@@ -127,9 +135,18 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
   const turn = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLImageElement>(null);
   const { world } = app;
-  const [landed, setLanded] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  const settled = landed && phase === 'open';
+  // The rest of the page is added while the app waits, so it can be scrolled from the first moment.
+  const [full, setFull] = useState(false);
+  // Both remember which opening they belong to, so a quick reopening never starts out as landed.
+  const [landedIn, setLandedIn] = useState(0);
+  const [flowsIn, setFlowsIn] = useState(0);
+  const landed = phase === 'open' && landedIn === order;
+  const settled = landed && flowsIn === order;
+  const touching = useRef(false);
+  /** Where the home page was scrolled to, while this closes. */
+  const homeScroll = useRef<number | null>(null);
+  const scrolled = useRef(0);
 
   // While it moves, an app is a layer over the part of the home page in view, with its own
   // scrolling. It is not position: fixed, because Safari paints flat strips behind its bars for that.
@@ -138,22 +155,65 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     if (phase === 'ready') {
       closing.current = false;
       pose.current = null;
+      homeScroll.current = null;
       [size, place, away].forEach((value) => value.set(0));
       scroller.current!.scrollTop = 0;
       root.current!.style.top = scrim.current!.style.top = '';
     }
     if (phase !== 'open' || size.get() !== 0) return;
     opened.current = performance.now();
-    if (fromNext) away.set(1);
+    // Another app may still be closing. Carry on from where the home page is.
+    away.set(fromNext ? 1 : homePage.away);
     root.current!.style.top = scrim.current!.style.top = `${window.scrollY}px`;
   }, [phase, fromNext, size, place, away]);
 
   useLayoutEffect(() => {
-    const measure = () => (height.current = root.current!.offsetHeight);
+    // Only as a layer is it as tall as the screen. Once it is the document, it is as long as the
+    // page, and iOS reports a resize whenever the address bar folds away.
+    const measure = () => {
+      if (!root.current!.hasAttribute('data-flow')) height.current = root.current!.offsetHeight;
+    };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
+  }, [phase]);
+
+  useEffect(() => {
+    const el = scroller.current!;
+    const down = () => (touching.current = true);
+    const up = (e: TouchEvent) => (touching.current = e.touches.length > 0);
+    const moved = () => (scrolled.current = performance.now());
+    const passive = { passive: true };
+    el.addEventListener('touchstart', down, passive);
+    el.addEventListener('touchend', up, passive);
+    el.addEventListener('touchcancel', up, passive);
+    el.addEventListener('scroll', moved, passive);
+    return () => {
+      el.removeEventListener('touchstart', down);
+      el.removeEventListener('touchend', up);
+      el.removeEventListener('touchcancel', up);
+      el.removeEventListener('scroll', moved);
+    };
   }, []);
+
+  // Becoming the document changes what scrolls, which would cut off a finger or a glide.
+  // So it waits for a still moment. Until then the page scrolls inside its layer.
+  useEffect(() => {
+    if (!landed || settled) return;
+    const still = () => !touching.current && performance.now() - scrolled.current > 160;
+    const timer = window.setInterval(() => still() && flushSync(() => setFlowsIn(order)), 60);
+    return () => clearInterval(timer);
+  }, [landed, settled, order]);
+
+  // Safari shows this color wherever it has not drawn the page yet, like under its folding bar.
+  useLayoutEffect(() => {
+    if (!landed) return;
+    const behind = document.querySelector<HTMLElement>('.lh')!;
+    behind.style.backgroundColor = world.base;
+    return () => {
+      behind.style.backgroundColor = '';
+    };
+  }, [landed, world.base]);
 
   // Once it lands it becomes the document, so iOS Safari runs it under its bars.
   // Runs before the pose is read below, so both see the page in the same place.
@@ -175,8 +235,9 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       inner.scrollTop = at;
       Object.assign(home.style, { position: '', inset: '', height: '', overflow: '', visibility: '' });
       html.style.overflow = 'hidden';
-      world.style.top = `${homeY}px`;
+      world.style.top = scrim.current!.style.top = `${homeY}px`;
       window.scrollTo(0, homeY);
+      homeScroll.current = homeY;
     };
   }, [settled]);
 
@@ -195,7 +256,12 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
         return;
       }
 
+      // A page that was still gliding can carry the window along for a moment. Hold it in place.
+      if (leading.current && closing.current && homeScroll.current !== null && Math.abs(window.scrollY - homeScroll.current) > 0.5)
+        window.scrollTo(0, homeScroll.current);
+
       if (home && leading.current && !waiting.current) {
+        homePage.away = h;
         const still = h === 0 || (t === 1 && h === 1);
         home.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
         home.style.transform = still ? '' : `scale(${mix(1, 0.94, h)})`;
@@ -208,7 +274,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       // Closing returns to the icon, which still moves with the home page it sits on.
       if (closing.current) {
         const still = rest.current;
-        const s = mix(1, 0.94, h);
+        const s = mix(1, 0.94, homePage.away);
         pose.current = still
           ? {
               cx: W / 2 + (still.cx - W / 2) * s,
@@ -289,11 +355,17 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
 
   useEffect(() => {
     if (phase === 'ready') {
-      startTransition(() => setLanded(false));
-      return;
+      if (full) return;
+      const timer = window.setTimeout(() => startTransition(() => setFull(true)), 700);
+      return () => clearTimeout(timer);
     }
     closing.current = phase === 'closing';
     rest.current = null;
+    // Turned around midway, it has to land again before it becomes the document.
+    if (closing.current) {
+      setLandedIn(0);
+      setFlowsIn(0);
+    }
     // The icons need a moment to settle behind an opening app. Until then, follow the live one.
     const home = document.querySelector<HTMLElement>('.lh main');
     if (closing.current && home && performance.now() - opened.current > 1500) {
@@ -316,8 +388,13 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
         animate(away, to, reduced ? fade : springs.home),
       ];
       if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
-      // The rest of the page arrives once nothing is moving, in slices that never block a frame.
-      if (phase === 'open') Promise.all(run).then(() => live && startTransition(() => setLanded(true)));
+      if (phase === 'open')
+        Promise.all(run).then(() => {
+          if (!live) return;
+          setLandedIn(order);
+          // Opened before the rest was ready: it arrives now, in slices that never block a frame.
+          startTransition(() => setFull(true));
+        });
     };
     // The first frame draws the whole page and can take several frames' time. A spring started
     // before it would skip its own beginning. One turned around midway must keep its speed.
@@ -331,7 +408,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       cancelAnimationFrame(frame);
       run.forEach((controls) => controls.stop());
     };
-  }, [id, phase, app.slug, onGone, size, place, away, reduced]);
+  }, [id, order, phase, app.slug, onGone, size, place, away, reduced]);
 
   useEffect(() => {
     if (phase !== 'open') return;
@@ -360,8 +437,8 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
             <div className="world-page" ref={page} style={{ background: world.base }}>
               <div ref={scroller} className="world-content" data-page={app.slug}>
                 <div className="world-sky" style={{ background: world.bg }} />
-                <Settled.Provider value={settled}>
-                  <AppPage app={app} full={landed} onNext={onNext} />
+                <Settled.Provider value={landed}>
+                  <AppPage app={app} full={full} onNext={onNext} />
                 </Settled.Provider>
               </div>
             </div>

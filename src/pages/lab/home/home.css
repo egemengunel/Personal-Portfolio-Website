@@ -45,11 +45,12 @@
 .cluster-drag { display: block; width: 100%; height: 100%; cursor: grab; }
 .cluster-drag:active { cursor: grabbing; }
 /* The icon files carry Apple's own shape, so no radius, and a shadow that follows it. */
-.cluster-icon img { width: 100%; height: 100%; filter: var(--icon-shadow); animation: drift 10s ease-in-out infinite alternate; }
+/* The float comes to rest by itself: it costs half a processor core for as long as it runs. */
+.cluster-icon img { width: 100%; height: 100%; filter: var(--icon-shadow); animation: drift 18s ease-in-out 2; }
 .cluster-home[data-paused='true'] .cluster-icon img { animation-play-state: paused; }
 /* iOS darkens an icon under the finger. */
 .cluster-icon:active img { filter: brightness(.72) drop-shadow(0 12px 14px #1b1b1f33); }
-@keyframes drift { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+@keyframes drift { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-2px); } 75% { transform: translateY(2px); } }
 .cluster-caption { margin-top: clamp(24px, 4vh, 44px); min-height: 3em; color: var(--soft); }
 .cluster-caption span { display: inline-block; }
 .cluster-first h1 { font: 400 clamp(64px, 13vw, 190px)/.9 var(--serif); letter-spacing: -.035em; }

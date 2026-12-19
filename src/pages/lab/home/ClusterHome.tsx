@@ -95,7 +95,7 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                     src={app.icon}
                     alt=""
                     draggable={false}
-                    style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${9 + i}s` }}
+                    style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${16 + i}s` }}
                   />
                 </motion.span>
               </motion.button>
