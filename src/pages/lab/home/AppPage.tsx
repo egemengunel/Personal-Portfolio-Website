@@ -69,30 +69,53 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>Studying took three apps.</h2>
           <p className="chapter-text">
-            One for flashcards, one for quizzes, one for asking a chatbot. None of them shared anything, so the same lecture slides went in three times. A friend and I were students and tired of it, so we built one app on one pile of notes.
-          </p>
+              One for flashcards, one for quizzes, one for asking a chatbot a question. None of them shared a source, so the same lecture slides had to go in three times to be useful three ways. A friend and I were students and we were tired of it, so we built one app on one pile of notes.
+            </p>
           <Facts of="lucid" />
         </div>
         <Device name="lucid-collection" on="ipad" alt="Mathematics on iPad, with its flashcards, quizzes, images and files on one page" />
       </section>
+      <section className="chapter side">
+        <div>
+          <h2>I took out the sign-in wall.</h2>
+          <p className="chapter-text">
+              In version 1.0, the last step of onboarding was a wall. You signed in, or you didn’t get in. Most people finished all seven steps, so onboarding wasn’t where anyone was leaving. They left right after it.
+            </p>
+            <p className="chapter-text">
+              So we took the wall out. Since version 1.1 you can use Lucid as a guest, and it asks at the moment you would lose something, instead of before you’ve seen anything. Signing in turned out to be a milestone people reach rather than a gate they pass.
+            </p>
+        </div>
+        <dl className="numbers">
+          <div>
+            <dt>finish onboarding</dt>
+            <dd>82%</dd>
+          </div>
+          <div>
+            <dt>sign-ins came later, not on arrival</dt>
+            <dd>19 of 23</dd>
+          </div>
+          <div>
+            <dt>is how far in they typically were</dt>
+            <dd>7½ minutes</dd>
+          </div>
+        </dl>
+      </section>
       <section className="chapter">
         <h2>The color is mine. The structure is Apple’s.</h2>
         <p className="chapter-text">
-          I wanted Lucid to feel like it’s on your side, so it’s colorful on purpose. Underneath, it behaves like the rest of
-          your iPhone, with system icons, native sheets and text that grows with your settings. Pick a color for a subject,
-          and its whole screen follows.
-        </p>
+              Studying is a daunting task on its own, and I wanted Lucid to feel like it was on your side rather than like more of the same work. So it’s colorful, and it’s colorful on purpose. Underneath, it behaves like the apps that are already on your phone, with system icons, native sheets and text that grows with your settings. Pick a color for a subject, and its whole screen follows.
+            </p>
         <Film name="wall" className="film-wall" />
       </section>
       <section className="chapter side">
         <div>
           <h2>You make a flashcard by making one.</h2>
           <p className="chapter-text">
-            Anki gives you two text fields. In Lucid you write on the card itself, flip it, and swipe it onto the stack. Go ahead, write on this one.
-          </p>
-          <p className="chapter-text">
-            It’s harder to teach than a form, and I’m still looking for a way to make the stack obvious. I’d rather solve that than go back to two fields.
-          </p>
+              In Lucid you write on the card itself, and it turns over like a real one. The first version also had you swipe each card onto a stack, so I was teaching two things at once. If you have to teach an interface to someone, I don’t think it’s a good interface.
+            </p>
+            <p className="chapter-text">
+              Now the next card waits right beside the one you’re writing, and the button you need lights up when you need it. Go ahead, make one.
+            </p>
         </div>
         <FlashCard />
       </section>
@@ -110,11 +133,11 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>The weakest thing I shipped was the chat.</h2>
           <p className="chapter-text">
-            Four suggestion cards looked like the point of the screen, and the field below them almost disappeared. That field is what the whole screen is for.
-          </p>
-          <p className="chapter-text">
-            Now the suggestions are plain lines and the field stands out. Tag a collection in it, and the answer comes from your own notes.
-          </p>
+              The first version had four suggestion cards above the text field. They looked like the main thing on the screen when they were only meant to be shortcuts, and the field, the thing the entire screen exists for, ended up as the quietest element on it.
+            </p>
+            <p className="chapter-text">
+              Now the suggestions are plain lines and the field stands out, which is what it should have done in the first place. Tag a collection in it, and the answer comes from your own notes.
+            </p>
         </div>
       </section>
       <section className="chapter side">
@@ -125,31 +148,6 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           </p>
         </div>
         <Film name="lucid-quiz" className="film-open film-phone" />
-      </section>
-      <section className="chapter side">
-        <div>
-          <h2>I took out the sign-in wall.</h2>
-          <p className="chapter-text">
-            In version 1.0 you had to sign in at the end of onboarding. Most people finished all seven steps, then dropped off right after.
-          </p>
-          <p className="chapter-text">
-            Since version 1.1 you can use Lucid as a guest. It asks you to sign in when there’s something to keep, like the first file you’ve added.
-          </p>
-        </div>
-        <dl className="numbers">
-          <div>
-            <dt>finish onboarding</dt>
-            <dd>82%</dd>
-          </div>
-          <div>
-            <dt>sign-ins came later, not on arrival</dt>
-            <dd>19 of 23</dd>
-          </div>
-          <div>
-            <dt>is how far in they typically were</dt>
-            <dd>7½ minutes</dd>
-          </div>
-        </dl>
       </section>
     </>
   ),
@@ -241,8 +239,8 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <h2>This one got me into iOS.</h2>
         <div>
           <p className="chapter-text">
-            NASA publishes a picture of space every day, and I wanted them as wallpapers. So I built the app for it. It was the first thing I designed and shipped myself, and the first one I had to rescue.
-          </p>
+              I wanted to browse NASA’s picture of the day and set it as my wallpaper, so I built the app for it. It was the first thing I designed and shipped myself, and the first one I had to rescue.
+            </p>
           <Facts of="cosmo-papers" />
         </div>
       </section>
@@ -250,11 +248,11 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>Then NASA’s API went down.</h2>
           <p className="chapter-text">
-            Version 1 loaded everything live. When the API failed, which was often, my only app showed nothing, and I was sending it to companies at the time.
-          </p>
-          <p className="chapter-text">
-            I patched around it for eight months, then took it out. The pictures now live in a catalog of my own that goes back to June 1995, and a new one joins every day.
-          </p>
+              Version 1 loaded everything live, with no fallback. When the API went down, and it went down often, the app showed nothing at all. It was my only app on the App Store, and I was sending it to companies as proof that I could build for iOS. It was just broken, and there was nothing I could do about it from my side.
+            </p>
+            <p className="chapter-text">
+              I didn’t cut it in one go. Looking at my commit history now, it reads as an eight-month retreat from a dependency I kept trying to live with. The pictures now live in a catalog of my own that goes back to June 1995, and a new one joins every day.
+            </p>
         </div>
         <Device name="cosmo-archive" on="duo-open" alt="The archive of nebulae on an open iPhone Duo, scrolled to 1995" />
       </section>
@@ -272,19 +270,18 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>One picture at a time.</h2>
           <p className="chapter-text">
-            The first version was a grid. You scan twenty thumbnails and choose none of them.
-          </p>
-          <p className="chapter-text">
-            Now every subject is a row with one picture in the middle and the next one peeking in. I took that from flicking through album covers on an old iPhone. The titles take their color from the pictures.
-          </p>
+              The first version was a grid. That’s fine for a feed and wrong for choosing a wallpaper, because you scan twenty thumbnails at once and commit to none of them.
+            </p>
+            <p className="chapter-text">
+              Now every subject is a row with one picture in the middle and the next one peeking in. I took that from turning an old iPhone sideways and flicking through album covers. It felt like going through a shelf rather than reading a list, and that’s the feeling I wanted for picking a wallpaper.
+            </p>
         </div>
       </section>
       <section className="chapter">
-        <h2>Space needs a dark room.</h2>
+        <h2>Dark was one decision, not three workarounds.</h2>
         <p className="chapter-text">
-          Version 1 followed the system setting, and I patched it three times where that broke. Then I made the decision once.
-          The app is always dark, so the picture is the only bright thing on the screen.
-        </p>
+              Version 1 had no position on appearance at all. It followed the system, and wherever something broke in dark mode, I forced it back to light. Three separate fixes for a decision I had never actually made. Now the app is always dark, so the pictures are the only bright thing on the screen, which is what a wallpaper app should be.
+            </p>
         <div className="chapter-media strip" tabIndex={0} aria-label="Wallpapers on the Lock Screen">
           {LOCK_SCREENS.map(([name, alt]) => (
             <img key={name} className="lock" src={file(`lock/${name}.webp`)} alt={alt} loading="lazy" draggable={false} />
@@ -296,13 +293,13 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           <Device name="cosmo-search" alt="Search results for aurora over Iceland" />
         </div>
         <div>
-          <h2>Search the sky in plain words.</h2>
+          <h2>You type what you want. It works out what you meant.</h2>
           <p className="chapter-text">
-            Type “aurora over Iceland”, and the app works out the subject, the date and the meaning. No filters, no sort menu.
-          </p>
-          <p className="chapter-text">
-            Apple Intelligence could have done this, but only on an iPhone 15 Pro or newer. I used Apple’s older language framework instead, so it works on every iPhone the app runs on.
-          </p>
+              There was no search in version 1 at all. Now it’s one field, with no filters and no sort menu. Type “aurora over Iceland”, and the app works out the subject, the date and the meaning.
+            </p>
+            <p className="chapter-text">
+              Apple Intelligence could have done this, but only on an iPhone 15 Pro or newer. I chose Apple’s older language framework deliberately, because it works on every iPhone the app runs on.
+            </p>
         </div>
       </section>
     </>
@@ -313,9 +310,8 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <h2>An app people open when something frightens them.</h2>
         <div>
           <p className="chapter-text">
-            There is one serious bug identifier, and a long tail of apps that open straight into a camera. I wanted to build
-            the second one you can tell was designed. Anyone can name a bug. The work was in how to say that it can hurt you.
-          </p>
+              There is one serious bug identifier, with an interface somebody clearly designed. Everything else opens straight into a camera feed, and none of them look like anyone made a decision. I wanted to build the second app in this category that you open and can tell was designed. That was the whole brief.
+            </p>
           <Facts of="antenna" />
         </div>
       </section>
@@ -333,13 +329,11 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>I scared myself with my own app.</h2>
           <p className="chapter-text">
-            The first version was already running. Home opened on the most dangerous species near you, at full width: a
-            hornet, then a recluse. I wanted to close it.
-          </p>
-          <p className="chapter-text">
-            So I went back to Sketch, kept the camera and redrew everything else. Home now reports conditions: what’s active,
-            the weather, how many can sting. The only bugs on it are the ones you found yourself.
-          </p>
+              I had the first version running on real species for my own area, and it filled the screen with a hornet and then a recluse. It is my app, and I wanted to close it.
+            </p>
+            <p className="chapter-text">
+              Anyone frightened of spiders would have deleted it there. So I went back to Sketch, kept the camera and redrew everything else. Home now reports conditions instead of threats: what’s active, the weather, how many can sting. The only bugs on it are the ones you found yourself.
+            </p>
         </div>
       </section>
       <section className="chapter">
@@ -362,22 +356,21 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>When it’s unsure, it says so.</h2>
           <p className="chapter-text">
-            My thesis app put a score on a model that missed most of what mattered, and the number read like a measurement.
-            Here, a weak match changes the answer itself. You get a shortlist, and a line telling you to assume the riskiest.
-          </p>
-          <p className="chapter-text">
-            I tried a confidence bar under each one and took them out. A shorter bar says this one matters less, and that’s
-            backwards when it’s the one that bites.
-          </p>
+              My thesis app put a score on a model that missed most of what mattered, and the number read like a measurement. I wasn’t going to make that mistake twice. Here, a weak match changes the answer itself. You get a shortlist, and a line telling you to treat it as the riskiest until you’re sure.
+            </p>
+            <p className="chapter-text">
+              I tried a confidence bar under each one and took them out. A shorter bar reads as this one matters less, and when that’s the one that bites, it’s exactly backwards.
+            </p>
         </div>
       </section>
       <section className="chapter">
         <h2>One tile carries the whole app.</h2>
         <p className="chapter-text">
-          A label, one large value, and a line that says what it means. The same shape reports the weather, coaches you
-          while you frame the photo, and tells you what to do about what you found. That’s why the camera feels like part
-          of the app, and the shutter stays gray until the photo is one it can read.
-        </p>
+              A label, one large value, and a line that says what it means. The same shape reports the weather, coaches you while you frame the photo, and tells you what to do about what you found. That’s what makes it feel like one app.
+            </p>
+            <p className="chapter-text">
+              The shutter stays gray until the photo is one the app can read. It’s a small piece of rudeness that buys a lot.
+            </p>
         <AntennaTiles />
       </section>
       <section className="chapter side">
