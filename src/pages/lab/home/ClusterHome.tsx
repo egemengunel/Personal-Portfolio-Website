@@ -54,23 +54,23 @@ function Rehearsal() {
 }
 const rehearsed = { done: false };
 
-const SPRING = { type: 'spring', stiffness: 260, damping: 20 } as const;
+/** Settles without swinging past its mark. */
+const SETTLE = { type: 'spring', stiffness: 200, damping: 30 } as const;
 
 /**
- * The cover of the portfolio PDF, alive. The icons float, can be
- * thrown around, make room for the one being pointed at, and open on tap.
+ * The cover of the portfolio PDF, alive. The icons rest at their tilt,
+ * can be picked up, and open on tap. The one being pointed at comes to the front.
  */
 export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
   const [active, setActive] = useState<AppSlug | null>(null);
   const reduced = useReducedMotion();
   const dragged = useRef(false);
-  const activeIndex = APPS.findIndex((a) => a.slug === active);
-  const activeApp = APPS[activeIndex];
+  const activeApp = APPS.find((a) => a.slug === active);
 
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  const rotateY = useSpring(useTransform(px, [-1, 1], [-14, 14]), { stiffness: 80, damping: 16 });
-  const rotateX = useSpring(useTransform(py, [-1, 1], [10, -10]), { stiffness: 80, damping: 16 });
+  const rotateY = useSpring(useTransform(px, [-1, 1], [-5, 5]), { stiffness: 50, damping: 22 });
+  const rotateX = useSpring(useTransform(py, [-1, 1], [4, -4]), { stiffness: 50, damping: 22 });
 
   useEffect(() => {
     // Right after the icons, and never in their way.
@@ -100,7 +100,6 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
         <motion.div className="cluster" style={{ rotateX, rotateY }}>
           {APPS.map((app, i) => {
             const isActive = app.slug === active;
-            const push = activeIndex < 0 || isActive ? 0 : i < activeIndex ? -1 : 1;
             return (
               <motion.button
                 key={app.slug}
@@ -109,14 +108,14 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                 aria-label={`Open ${app.name}, ${app.kind}`}
                 initial={reduced ? false : { y: 260, x: `${(1.5 - i) * 80}%`, rotate: 0, opacity: 0 }}
                 animate={{
-                  x: `${push * 22}%`,
-                  y: isActive ? '-6%' : '0%',
-                  rotate: isActive ? 0 : app.tilt,
-                  scale: isActive ? 1.14 : 1,
+                  x: 0,
+                  y: 0,
+                  rotate: app.tilt,
+                  scale: isActive ? 1.07 : 1,
                   opacity: 1,
                 }}
-                transition={SPRING}
-                style={{ zIndex: stack.indexOf(app.slug) }}
+                transition={SETTLE}
+                style={{ zIndex: isActive ? APPS.length : stack.indexOf(app.slug) }}
                 onHoverStart={() => !paused && setActive(app.slug)}
                 onHoverEnd={() => setActive(null)}
                 onFocus={(e) => e.currentTarget.matches(':focus-visible') && setActive(app.slug)}
@@ -128,15 +127,15 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                   className="cluster-drag"
                   drag
                   dragSnapToOrigin
-                  dragElastic={0.7}
-                  dragTransition={{ bounceStiffness: 320, bounceDamping: 14 }}
+                  dragElastic={0.4}
+                  dragTransition={{ bounceStiffness: 220, bounceDamping: 30 }}
                   onDragStart={() => (dragged.current = true)}
                 >
                   <img
                     src={app.icon}
                     alt=""
                     draggable={false}
-                    style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${6 + i}s` }}
+                    style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${9 + i}s` }}
                   />
                 </motion.span>
               </motion.button>
@@ -156,7 +155,7 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
         </p>
 
         <h1>Egemen Günel</h1>
-        <p className="cluster-line">Designed and engineered for iPhone.</p>
+        <p className="cluster-line">I design iPhone apps, then I build them.</p>
         <ContactLinks />
       </section>
       <Experience />

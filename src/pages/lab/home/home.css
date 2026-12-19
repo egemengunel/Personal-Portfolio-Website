@@ -45,11 +45,11 @@
 .cluster-drag { display: block; width: 100%; height: 100%; cursor: grab; }
 .cluster-drag:active { cursor: grabbing; }
 /* The icon files carry Apple's own shape, so no radius, and a shadow that follows it. */
-.cluster-icon img { width: 100%; height: 100%; filter: var(--icon-shadow); animation: drift 7s ease-in-out infinite alternate; }
+.cluster-icon img { width: 100%; height: 100%; filter: var(--icon-shadow); animation: drift 10s ease-in-out infinite alternate; }
 .cluster-home[data-paused='true'] .cluster-icon img { animation-play-state: paused; }
 /* iOS darkens an icon under the finger. */
 .cluster-icon:active img { filter: brightness(.72) drop-shadow(0 12px 14px #1b1b1f33); }
-@keyframes drift { from { transform: translateY(-5px) rotate(-.8deg); } to { transform: translateY(6px) rotate(.8deg); } }
+@keyframes drift { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
 .cluster-caption { margin-top: clamp(24px, 4vh, 44px); min-height: 3em; color: var(--soft); }
 .cluster-caption span { display: inline-block; }
 .cluster-first h1 { font: 400 clamp(64px, 13vw, 190px)/.9 var(--serif); letter-spacing: -.035em; }
@@ -100,6 +100,8 @@
 
 /* Lucid: the film is drawn on the page color, so only its edges need to disappear. */
 .film-open, .stage-lucid .stage-film video { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+/* The devices reach almost to the edge of this one. */
+.film-devices { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent), linear-gradient(transparent, #000 1%, #000 99%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 1%, #000 99%, transparent), linear-gradient(transparent, #000 1%, #000 99%, transparent); mask-composite: intersect; }
 .stage-lucid .stage-media { -webkit-mask-image: none; mask-image: none; }
 .stage-lucid .stage-film video { position: absolute; --at: 50% 50%; right: -3vw; top: 47%; translate: 0 -50%; width: min(64vw, 116svh); height: auto; aspect-ratio: 1800 / 1600; }
 
@@ -136,21 +138,90 @@
 .chapter-text { margin-top: 18px; max-width: 46ch; font-size: clamp(17px, 1.35vw, 20px); }
 .chapter-media { margin-top: clamp(28px, 5vh, 52px); }
 .film-open, .film-wall { display: block; width: 100%; }
-.film-notes { aspect-ratio: 2 / 1; max-width: 1240px; margin: 0 auto -3%; }
-.side-film { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(16px, 3vw, 56px); padding-top: clamp(24px, 5vh, 60px); }
-.side-film-end { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.side-film .film-open { aspect-ratio: 2360 / 1440; }
+.chapter-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* The films carry their own margin, so they need less around them. */
+.film-phone { aspect-ratio: 960 / 1900; width: min(100%, 400px); justify-self: center; margin-block: -14px; }
+.film-devices { aspect-ratio: 1940 / 1840; width: min(100%, 1120px, 125svh); margin: 20px auto 0; }
 /* Runs past both sides and fades at the top and bottom. */
 .film-wall { width: calc(100% + 2 * max(24px, 5vw)); max-width: none; margin: clamp(20px, 4vh, 44px) calc(max(24px, 5vw) * -1) 0; aspect-ratio: 3840 / 1646; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(24px, 6vw, 110px); align-items: center; }
 .screens { display: flex; justify-content: center; gap: clamp(14px, 2vw, 28px); }
-.screen { width: min(100%, 320px); border-radius: clamp(22px, 2.6vw, 38px); box-shadow: 0 30px 50px -28px #0009; }
+.device { display: block; width: 100%; filter: drop-shadow(0 18px 20px #0000002e); }
+.screens .device { width: min(100%, 320px); }
+.strip .device { width: clamp(240px, 23vw, 320px); }
+.side-top { align-items: start; }
+.side-top .chapter-text { margin-top: 6px; }
+.side-top .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin-top: 40px; }
+.side-top .facts dd { font-size: 17px; letter-spacing: -.01em; }
+.versions { align-items: flex-start; }
+.versions figure { width: min(100%, 300px); }
+.versions figcaption, .three-tiles figcaption { margin-top: 16px; text-align: center; font-size: 15px; }
+.flash { position: relative; width: min(100%, 340px); margin-inline: auto; perspective: 1200px; }
+.flash button { display: block; margin: 0 0 16px auto; padding: 9px 18px; border-radius: 99px; background: #b8442a; color: #fff; font-size: 15px; font-weight: 600; }
+.flash button:focus-visible { outline: 3px solid #4a0f2c; outline-offset: 3px; }
+.flash-card { display: grid; aspect-ratio: 350 / 450; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); }
+.flash-card[data-back='true'] { transform: rotateY(180deg); }
+.flash-card textarea { grid-area: 1 / 1; width: 100%; height: 100%; padding: 42% 28px 24px; border: 0; border-radius: 34px; background: #fff; color: #1b1014; font: 700 26px/1.25 -apple-system, 'Geist', sans-serif; resize: none; outline: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 30px 50px -34px #4a0f2c88; }
+.flash-card textarea:last-child { transform: rotateY(180deg); }
+.flash-card textarea::placeholder { color: #8b7d82; opacity: 1; }
+.flash-card textarea:focus-visible { box-shadow: 0 0 0 2px #4a0f2c33, 0 30px 50px -34px #4a0f2c88; }
+.numbers { display: grid; gap: 28px; }
+.numbers div { display: flex; flex-direction: column-reverse; gap: 6px; padding-bottom: 26px; border-bottom: 1px solid #4a0f2c33; }
+.numbers div:last-child { border: 0; padding-bottom: 0; }
+.numbers dd { font-family: var(--serif); font-size: clamp(40px, 4.4vw, 60px); line-height: 1; }
+.numbers dt { font-size: 17px; }
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 32px); }
+.verdicts img { width: 100%; border-radius: clamp(20px, 2.4vw, 36px); box-shadow: 0 24px 40px -26px #0d3b1e99; }
+.three-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
+.three-tiles .tile-value { font-size: 15cqw; line-height: 1.1; }
+.side-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+.side-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: space-between; gap: 32px clamp(20px, 4vw, 72px); }
+.steps figcaption { margin-top: 22px; }
+.steps strong, .makeover strong { display: block; font-weight: 600; }
+
+/* Every device at the same scale: 1320, 450, 524 and 1031 points wide. */
+.devices { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(24px, 4.5vh, 52px) 3.2%; width: min(100%, 1060px, 122svh); margin: clamp(28px, 5vh, 52px) auto 0; }
+.on-ipad { width: 72%; }
+.on-iphone { width: 24.6%; }
+.on-duo-closed { width: 28.6%; }
+.on-duo-open { width: 56.2%; }
+.devices figcaption { margin-top: 14px; text-align: center; font-size: 15px; }
+/* A tall iPad leaves a column for the other three. */
+.devices-tall { display: grid; grid-template-columns: 1144fr 524fr 450fr; align-items: center; gap: clamp(20px, 3vh, 36px) 2.6%; width: min(100%, 1180px, 136svh); }
+.devices-tall figure { width: auto; }
+.devices-tall .on-ipad-tall { grid-row: 1 / 3; }
+.devices-tall .on-duo-open { grid-column: 2 / 4; align-self: end; }
+.devices-tall :is(.on-duo-closed, .on-iphone) { align-self: start; }
+.device-turn { display: grid; }
+/* The next one fades in on top, and the last one leaves once it is covered. */
+.device-turn > div { grid-area: 1 / 1; opacity: 0; transition: opacity 0s .45s; }
+.device-turn > [data-now='true'] { z-index: 1; opacity: 1; transition: opacity .45s; }
+.moments { display: flex; width: fit-content; margin: 28px auto 0; padding: 4px; border-radius: 99px; background: #0000002b; }
+.moments button { min-height: 44px; padding: 0 20px; border-radius: 99px; font-weight: 550; transition: background .25s, color .25s; }
+.moments [aria-pressed='true'] { background: #fff; color: #8a2f14; }
+
+/* A card from HomeSketch, with its before on the left. */
+.makeover { width: clamp(260px, 24vw, 340px); border-radius: 28px; overflow: hidden; background: #f2f2f7; color: #1b1b1f; box-shadow: 0 24px 40px -26px #0009; }
+.makeover-photo { --cut: 50%; position: relative; aspect-ratio: 3 / 4.5; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.strip .makeover-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.makeover .before { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.makeover-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; }
+.makeover-line svg { position: absolute; top: 50%; left: 50%; translate: -50% -50%; box-sizing: content-box; padding: 14px 11px; border-radius: 50%; background: #f5ebe2e6; }
+.makeover-photo input { position: absolute; opacity: 0; pointer-events: none; }
+.makeover-photo:has(:focus-visible) { outline: 3px solid #1b1b1f; outline-offset: -5px; }
+.strip .makeover figcaption { margin: 0; padding: 14px 18px 18px; font-weight: 400; font-size: 15px; line-height: 1.4; }
+.makeover strong { font-size: 17px; }
 .strip { display: flex; gap: clamp(12px, 1.6vw, 22px); overflow-x: auto; margin-inline: calc(max(24px, 5vw) * -1); padding: 8px max(24px, 5vw) 76px; margin-bottom: -40px; scroll-padding-left: max(24px, 5vw); scroll-snap-type: x proximity; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
 .strip > * { flex: none; scroll-snap-align: start; }
 .strip figure img { width: clamp(250px, 27vw, 400px); border-radius: 24px; }
 .strip figcaption { margin-top: 10px; font-weight: 550; }
 .lock { height: min(68svh, 640px); width: auto; max-width: none; }
+.explorations figure { width: clamp(220px, 20vw, 290px); }
+.explorations figure img { width: 100%; border-radius: 26px; box-shadow: 0 24px 40px -26px #0009; }
+.explorations figcaption { margin-top: 14px; font-weight: 400; font-size: 15px; line-height: 1.45; }
+.explorations strong { display: block; font-weight: 600; }
 .strip-center { justify-content: safe center; }
 
 .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); align-items: center; }
@@ -174,14 +245,11 @@
 .tile-bar { position: absolute; left: 6cqw; bottom: 13cqw; width: 52cqw; height: 1.9cqw; border-radius: 9px; background: linear-gradient(90deg, #4ec45a, #ffc800 25%, #ff8a2b 50%, #ff3b4e 75%, #c22fd0); }
 .tile-bar span { position: absolute; left: 45%; top: 50%; width: 4cqw; height: 4cqw; translate: -50% -50%; border-radius: 50%; background: #ff9526; border: .9cqw solid #fff; }
 .orb { display: block; border-radius: clamp(24px, 3vw, 44px); width: 100%; aspect-ratio: 1; object-fit: cover; background-color: #fff; }
-.orb-tall { aspect-ratio: 804 / 1400; width: min(100%, 420px); justify-self: center; }
 
-.craft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 3.5vw, 60px); }
-.craft p { margin-top: 12px; }
 .world-end { padding: clamp(72px, 12vh, 150px) max(24px, 5vw) clamp(56px, 9vh, 110px); }
-.world-end dl { display: flex; flex-wrap: wrap; gap: 18px 48px; margin-top: 32px; }
-.world-end dt { font-size: 15px; }
-.world-end dd { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.facts { display: flex; flex-wrap: wrap; gap: 18px 48px; margin-top: 32px; }
+.facts dt { font-size: 15px; }
+.facts dd { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .world-end ul { margin-top: 48px; }
 .world-end li a { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px 0; border-top: 1px solid currentColor; font: 400 clamp(25px, 2.4vw, 34px)/1.2 var(--serif); letter-spacing: -.008em; transition: padding .25s; }
 .world-end li a:hover { padding-left: 16px; }
@@ -235,12 +303,27 @@
   .experience li { grid-template-columns: minmax(0, 1fr); }
   .cluster { --size: 25vw; }
   .cluster-first h1 { font-size: 22vw; line-height: 1; }
-  .side, .craft { grid-template-columns: minmax(0, 1fr); }
-  .side-film > :not(video), .side > .orb-tall + div { order: -1; }
-  .film-open { margin-inline: -6%; width: 112%; max-width: none; }
+  .side { grid-template-columns: minmax(0, 1fr); }
+  .side-top .facts { grid-template-columns: minmax(0, 1fr); }
+  .verdicts { display: flex; overflow-x: auto; margin-inline: calc(max(24px, 5vw) * -1); padding: 0 max(24px, 5vw) 40px; scroll-snap-type: x proximity; scroll-padding-left: max(24px, 5vw); scrollbar-width: none; }
+  .verdicts img { flex: none; width: 76vw; max-width: 340px; scroll-snap-align: start; }
+  .side-wide, .side-detail { grid-template-columns: minmax(0, 1fr); }
+  .side-flip > :last-child { order: -1; }
+  .film-phone { width: min(88%, 340px); }
+  .film-devices { aspect-ratio: 1380 / 2860; width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
+  .steps { grid-template-columns: minmax(0, 300px); justify-content: center; gap: 44px; text-align: center; }
+  .devices { width: 100%; gap: 28px 5%; }
+  .on-ipad { width: 100%; }
+  .on-iphone { width: 38%; }
+  .on-duo-closed { width: 44.5%; }
+  .on-duo-open { width: 87.5%; }
+  .devices-tall { grid-template-columns: 524fr 450fr; }
+  .devices-tall .on-ipad-tall { grid-area: auto / 1 / auto / 3; }
+  .devices-tall .on-duo-open { grid-column: 1 / 3; }
+  .moments button { padding: 0 15px; font-size: 16px; }
   .film-wall { aspect-ratio: 5 / 4; }
   .screens { justify-content: flex-start; }
-  .strip .screen { width: 74vw; max-width: 300px; }
+  .strip .device { width: 66vw; max-width: 290px; }
   .tile { grid-column: span 3; }
   .tile-wide { grid-column: 1 / 7; }
   .world-end li a { flex-direction: column; gap: 2px; }
@@ -248,6 +331,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .flash-card { transition: none; }
   .lh *, .lh *::before { animation: none !important; transition: none !important; }
 }
 

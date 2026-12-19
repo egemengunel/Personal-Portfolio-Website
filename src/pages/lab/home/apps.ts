@@ -1,8 +1,6 @@
 /**
  * Content for the homepage prototypes at /lab/home. A separate copy on purpose,
  * like the other lab mocks, so experimenting here cannot break the real pages.
- *
- * Versions and dates were checked against the App Store on 18 Dec 2026.
  */
 
 import { file } from './files';
@@ -19,10 +17,7 @@ export interface LabApp {
   /** What the app does for you. Plain words, said once, as a statement. */
   headline: string;
   body: string;
-  /** The release `latest` describes. */
-  version: string;
-  /** What that release changed. */
-  latest: string;
+  /** Nothing here should need an update when a new version ships. */
   facts: [label: string, value: string][];
   appStore: string;
   /** The app's own landing page, without the protocol. */
@@ -42,12 +37,11 @@ export const APPS: LabApp[] = [
     tilt: 9,
     headline: 'Everything you study, in one place.',
     body: 'Notes, PDFs, slides and photos go in. Flashcards, quizzes and a tutor that has read all of it come out.',
-    version: '1.2',
-    latest: 'Swipe through your cards, and turn quiz mistakes into a new deck.',
     facts: [
-      ['Status', 'In review'],
+      ['My part', 'Design and the whole iPhone app'],
+      ['With', 'A friend on the backend'],
+      ['Built with', 'SwiftUI and UIKit'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['My part', 'Design and the iPhone app'],
     ],
     appStore: 'https://apps.apple.com/app/id6766661083',
     site: 'uselucid.app',
@@ -70,12 +64,11 @@ export const APPS: LabApp[] = [
     tilt: 3,
     headline: 'See the room before you build it.',
     body: 'One photo in. Your own room back in a new style, from the same angle, with the walls and windows where you left them.',
-    version: '2.0',
-    latest: 'The three-step setup is gone. Photo, styles and colors now share one screen.',
     facts: [
-      ['Released', '3 Dec 2026'],
+      ['My part', 'Design and engineering, on my own'],
+      ['Choose from', 'More than thirty styles'],
+      ['Built with', 'SwiftUI, Metal, Supabase'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6756826737',
     site: 'gethomesketch.app',
@@ -97,12 +90,11 @@ export const APPS: LabApp[] = [
     tilt: -4,
     headline: 'The universe, on your Lock Screen.',
     body: 'NASA has published a picture of space every day since 1995. Cosmo Papers turns them into wallpapers.',
-    version: '2.1',
-    latest: 'Today’s picture arrives the same morning, and the most beautiful ones rise to the top.',
     facts: [
-      ['Released', '14 Nov 2026'],
+      ['My part', 'Design and engineering, on my own'],
+      ['First shipped', '2025'],
+      ['Built with', 'SwiftUI, Metal, Supabase'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6746357481',
     site: 'cosmopapers.app',
@@ -124,12 +116,11 @@ export const APPS: LabApp[] = [
     tilt: -8,
     headline: 'Know if it’s dangerous. Then know its name.',
     body: 'Point the camera at a bug. The verdict comes first, the name second, and your photo never leaves the device.',
-    version: '1.0',
-    latest: 'The first release.',
     facts: [
-      ['Released', '8 Dec 2026'],
+      ['My part', 'Design and engineering, on my own'],
+      ['Identifies', 'About 450 species, on the device'],
+      ['Built with', 'SwiftUI, Core ML, Vision'],
       ['Runs on', 'iPhone, iPad, iPhone Duo'],
-      ['My part', 'All of it'],
     ],
     appStore: 'https://apps.apple.com/app/id6820905874',
     site: 'getantenna.app',

@@ -11,7 +11,7 @@ interface TileProps {
   children?: ReactNode;
 }
 
-const Tile = ({ className, icon, label, value, note, children }: TileProps) => (
+export const Tile = ({ className, icon, label, value, note, children }: TileProps) => (
   <div className={`tile ${className}`}>
     {children}
     <p className="tile-label">
