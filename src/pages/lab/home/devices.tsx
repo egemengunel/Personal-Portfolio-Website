@@ -116,7 +116,11 @@ export function Makeover({ room, title, text }: { room: string; title: string; t
     if (range.current) range.current.value = String(percent);
   };
   const follow = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.type === 'pointerdown') e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.type === 'pointerdown') {
+      // A finger on the photo scrolls the row. Only the handle compares.
+      if (e.pointerType === 'touch' && !(e.target as Element).closest('.makeover-grip')) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const { left, width } = e.currentTarget.getBoundingClientRect();
     cut(Math.min(100, Math.max(0, ((e.clientX - left) / width) * 100)));
@@ -127,9 +131,11 @@ export function Makeover({ room, title, text }: { room: string; title: string; t
         <img src={file(`makeovers/${room}-after.webp`)} alt={`${title}, after`} loading="lazy" draggable={false} />
         <img className="before" src={file(`makeovers/${room}-before.webp`)} alt="The same room before" loading="lazy" draggable={false} />
         <span className="makeover-line" aria-hidden="true">
-          <svg width="18" height="12" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 2 2 8l6 6M16 2l6 6-6 6" />
-          </svg>
+          <span className="makeover-grip">
+            <svg width="18" height="12" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 2 2 8l6 6M16 2l6 6-6 6" />
+            </svg>
+          </span>
         </span>
         <input ref={range} type="range" defaultValue={50} aria-label={`${title}: compare before and after`} onChange={(e) => cut(Number(e.target.value))} />
       </div>

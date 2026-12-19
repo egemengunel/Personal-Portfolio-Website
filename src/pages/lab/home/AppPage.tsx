@@ -130,10 +130,10 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div>
           <h2>I took out the sign-in wall.</h2>
           <p className="chapter-text">
-            Most people finished all seven steps of onboarding, then dropped off right after, where a sign-in screen stood. The steps weren’t losing them, so the wall went.
+            In version 1.0 you had to sign in at the end of onboarding. Most people finished all seven steps, then dropped off right after.
           </p>
           <p className="chapter-text">
-            Now you can use Lucid as a guest. It asks you to sign in when there’s something to keep, like the first file you’ve added.
+            Since version 1.1 you can use Lucid as a guest. It asks you to sign in when there’s something to keep, like the first file you’ve added.
           </p>
         </div>
         <dl className="numbers">
@@ -173,7 +173,7 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <div className="chapter-media strip explorations" tabIndex={0} aria-label="Eight versions of the same screen">
           {EXPLORATIONS.map(([name, title, text]) => (
             <figure key={name}>
-              <img src={file(`explorations/${name}.webp`)} alt="" loading="lazy" draggable={false} />
+              <Device name={`hs-draw-${name}`} alt={title} />
               <figcaption>
                 <strong>{title}</strong>
                 {text}
@@ -349,9 +349,9 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           what to do about it, and the species comes last.
         </p>
         <div className="chapter-media verdicts">
-          <img src={file('antenna/venomous.webp')} alt="Venomous. It stings hard near its nest and is calm away from it. Give it space. European Hornet." loading="lazy" />
-          <img src={file('antenna/caution.webp')} alt="Use Caution. It stings once and dies and pollinates crops widely. Scrape the sting out. Western Honey Bee." loading="lazy" />
-          <img src={file('antenna/harmless.webp')} alt="Harmless. It tastes foul to birds and migrates enormous distances. Leave it be. Monarch." loading="lazy" />
+          <Device name="ant-result" alt="Venomous. It stings hard near its nest and is calm away from it. Give it space. European Hornet." />
+          <Device name="ant-caution" alt="Use Caution. It stings once and dies and pollinates crops widely. Scrape the sting out. Western Honey Bee." />
+          <Device name="ant-harmless" alt="Harmless. It tastes foul to birds and migrates enormous distances. Leave it be. Monarch." />
         </div>
       </section>
       <section className="chapter side side-flip">
