@@ -57,10 +57,13 @@
 .cluster-first .links { justify-content: center; }
 
 /* The opened app */
-.world, .world-scrim { position: absolute; left: 0; right: 0; height: 100lvh; z-index: 50; }
-.world-scrim { background: #1b1b1f; opacity: 0; pointer-events: none; }
+.world, .world-scrim { position: absolute; top: 0; left: 0; right: 0; height: 100lvh; z-index: 50; }
+.world-scrim { background: #1b1b1f; opacity: 0; pointer-events: none; will-change: opacity; }
 .world:focus { outline: none; }
 .world-turn, .world-window { position: absolute; inset: 0; }
+/* Safari redraws anything that moves without a layer of its own. */
+.world-turn { will-change: transform; }
+.lh main { will-change: transform; }
 .world-window { overflow: hidden; }
 .world-under { filter: var(--icon-shadow); }
 .world-page { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
@@ -70,9 +73,7 @@
 /* Landed: the app is the document now, so it runs under Safari's bars. */
 .world[data-flow], .world[data-flow] :is(.world-turn, .world-window, .world-page, .world-content) { position: relative; inset: auto; height: auto; overflow: visible; will-change: auto; }
 .world-scrim:has(+ .world[data-flow]) { display: none; }
-.world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
-/* See Rehearsal. Not quite zero, or nothing would be drawn. */
-.rehearsal { position: absolute; inset: 0 0 auto; height: 100svh; z-index: 40; overflow: hidden; opacity: .002; filter: blur(14px); pointer-events: none; }
+.world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; will-change: transform, opacity; }
 .world video { object-position: var(--at, 50% 50%); background: var(--at, 50% 50%) / cover no-repeat; }
 /* One app page. The stage fills the first screen and melts into the world's color. */
 .stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 96px; }
@@ -155,7 +156,7 @@
 .side-top .facts dd { font-size: 17px; letter-spacing: -.01em; }
 .versions { align-items: flex-start; }
 .versions figure { width: min(100%, 300px); }
-.versions figcaption, .three-tiles figcaption { margin-top: 16px; text-align: center; font-size: 15px; }
+.versions figcaption { margin-top: 16px; text-align: center; font-size: 15px; }
 .flash { position: relative; width: min(100%, 340px); margin-inline: auto; perspective: 1200px; }
 .flash button { display: block; margin: 0 0 16px auto; padding: 9px 18px; border-radius: 99px; background: #b8442a; color: #fff; font-size: 15px; font-weight: 600; }
 .flash button:focus-visible { outline: 3px solid #4a0f2c; outline-offset: 3px; }
@@ -170,14 +171,13 @@
 .numbers div:last-child { border: 0; padding-bottom: 0; }
 .numbers dd { font-family: var(--serif); font-size: clamp(40px, 4.4vw, 60px); line-height: 1; }
 .numbers dt { font-size: 17px; }
-.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: space-between; gap: clamp(20px, 4vw, 72px); }
-.three-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
-.three-tiles .tile-value { font-size: 15cqw; line-height: 1.1; }
+/* Three moments on the same device. */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+.trio-tall { grid-template-columns: repeat(3, minmax(0, 350px)); justify-content: space-between; gap: 32px clamp(20px, 4vw, 72px); }
+.trio figcaption { margin-top: 22px; }
 .side-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
 .side-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 320px)); justify-content: space-between; gap: 32px clamp(20px, 4vw, 72px); }
-.steps figcaption { margin-top: 22px; }
-.steps strong, .makeover strong { display: block; font-weight: 600; }
+.trio strong, .makeover strong { display: block; font-weight: 600; }
 
 /* Every device at the same scale: 1320, 450, 524 and 1031 points wide. */
 .devices { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(24px, 4.5vh, 52px) 3.2%; width: min(100%, 1060px, 122svh); margin: clamp(28px, 5vh, 52px) auto 0; }
@@ -224,10 +224,13 @@
 .explorations strong { display: block; font-weight: 600; }
 .strip-center { justify-content: safe center; }
 
-.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); align-items: center; }
-.tile { --s: 1cqw; container-type: inline-size; position: relative; aspect-ratio: 1; grid-column: span 2; border-radius: 15%; overflow: hidden; color: #000; background: linear-gradient(160deg, #fbfdff, #fffffb 45%, #fafdf3); box-shadow: 0 18px 30px -16px #0d3b1e66, 0 1px 3px #0d3b1e1f; font-family: -apple-system, 'SF Pro Text', var(--sans); line-height: 1.2; rotate: 2deg; }
-.tile-wide { grid-column: 1 / 5; aspect-ratio: 1.64; border-radius: 9% / 14.8%; rotate: -2deg; }
-.tile-c { rotate: -3deg; }
+/* A wide tile is two small ones and the gap. */
+.tiles { --gap: clamp(14px, 1.8vw, 28px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1200px; gap: var(--gap); }
+.tile { --s: 1cqw; container-type: inline-size; position: relative; aspect-ratio: 1; border-radius: 15%; overflow: hidden; color: #000; background: linear-gradient(160deg, #fbfdff, #fffffb 45%, #fafdf3); box-shadow: 0 18px 30px -16px #0d3b1e66, 0 1px 3px #0d3b1e1f; font-family: -apple-system, 'SF Pro Text', var(--sans); line-height: 1.2; rotate: 2deg; transition: rotate .4s cubic-bezier(.3, 1, .4, 1), scale .4s cubic-bezier(.3, 1, .4, 1); }
+.tile-wide { grid-column: span 2; aspect-ratio: auto; border-radius: 7.200% / 15%; rotate: -2deg; }
+.tile-c, .tile-d, .tile-g { rotate: -3deg; }
+.tile-f .tile-value, .tile-g .tile-value { font-size: 15cqw; line-height: 1.1; }
+@media (hover: hover) { .tile:hover { z-index: 1; rotate: 0deg; scale: 1.04; } }
 .tile-blue { color: #fff; background: linear-gradient(#3d6cff, #9a9cff); }
 .tile svg { flex: none; }
 .tile > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -239,10 +242,10 @@
 .tile-top span { display: flex; align-items: center; gap: 1.4cqw; }
 .tile-top span:first-child { color: #00450a; font-weight: 600; }
 .tile-wide > p { left: 6cqw; }
-.tile-wide .tile-label { top: 18cqw; font-size: 3.9cqw; }
-.tile-wide .tile-value { top: 25cqw; font-size: 7.400cqw; line-height: 1.16; }
-.tile-wide .tile-note { bottom: 5.500cqw; font-size: 3.8cqw; }
-.tile-bar { position: absolute; left: 6cqw; bottom: 13cqw; width: 52cqw; height: 1.9cqw; border-radius: 9px; background: linear-gradient(90deg, #4ec45a, #ffc800 25%, #ff8a2b 50%, #ff3b4e 75%, #c22fd0); }
+.tile-wide .tile-label { top: 14cqw; font-size: 3.9cqw; }
+.tile-wide .tile-value { top: 19.5cqw; font-size: 6.4cqw; line-height: 1.12; }
+.tile-wide .tile-note { bottom: 3.4cqw; font-size: 3.8cqw; }
+.tile-bar { position: absolute; left: 6cqw; bottom: 10cqw; width: 52cqw; height: 1.9cqw; border-radius: 9px; background: linear-gradient(90deg, #4ec45a, #ffc800 25%, #ff8a2b 50%, #ff3b4e 75%, #c22fd0); }
 .tile-bar span { position: absolute; left: 45%; top: 50%; width: 4cqw; height: 4cqw; translate: -50% -50%; border-radius: 50%; background: #ff9526; border: .9cqw solid #fff; }
 .orb { display: block; border-radius: clamp(24px, 3vw, 44px); width: 100%; aspect-ratio: 1; object-fit: cover; background-color: #fff; }
 
@@ -305,13 +308,12 @@
   .cluster-first h1 { font-size: 22vw; line-height: 1; }
   .side { grid-template-columns: minmax(0, 1fr); }
   .side-top .facts { grid-template-columns: minmax(0, 1fr); }
-  .verdicts { display: flex; overflow-x: auto; margin-inline: calc(max(24px, 5vw) * -1); padding: 0 max(24px, 5vw) 40px; scroll-snap-type: x proximity; scroll-padding-left: max(24px, 5vw); scrollbar-width: none; }
-  .verdicts .device { flex: none; width: 66vw; max-width: 290px; scroll-snap-align: start; }
   .side-wide, .side-detail { grid-template-columns: minmax(0, 1fr); }
   .side-flip > :last-child { order: -1; }
   .film-phone { width: min(88%, 340px); }
   .film-devices { aspect-ratio: 1380 / 2860; width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
-  .steps { grid-template-columns: minmax(0, 300px); justify-content: center; gap: 44px; text-align: center; }
+  .trio { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .trio-tall { grid-template-columns: minmax(0, 300px); justify-content: center; gap: 44px; text-align: center; }
   .devices { width: 100%; gap: 28px 5%; }
   .on-ipad { width: 100%; }
   .on-iphone { width: 38%; }
@@ -324,8 +326,8 @@
   .film-wall { aspect-ratio: 5 / 4; }
   .screens { justify-content: flex-start; }
   .strip .device { width: 66vw; max-width: 290px; }
-  .tile { grid-column: span 3; }
-  .tile-wide { grid-column: 1 / 7; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile-wide { aspect-ratio: 2.08; }
   .world-end li a { flex-direction: column; gap: 2px; }
   .world-end li span { text-align: left; }
 }

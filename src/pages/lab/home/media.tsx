@@ -68,10 +68,13 @@ export const picture = (name: string) => ({
  */
 export function Rooms() {
   const reduced = useReducedMotion();
+  const settled = useContext(Settled);
   // Counts up forever. The room before stays underneath while the next fades in.
   const [turn, setTurn] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
+  /** The last room that started its wipe. */
+  const wiped = useRef(-1);
   const tour = useRef<{ pause: () => void; resume: () => void }>();
 
   const cut = (percent: number) => {
@@ -82,6 +85,11 @@ export function Rooms() {
   useEffect(() => {
     if (reduced) {
       cut(50);
+      return;
+    }
+    if (!settled) {
+      // Holds still while the app opens or closes.
+      if (wiped.current < 0) cut(100);
       return;
     }
     let timer = 0;
@@ -101,10 +109,16 @@ export function Rooms() {
       clearTimeout(timer);
       timer = window.setTimeout(advance, wait);
     };
+    if (wiped.current === turn) {
+      // The app was closed on this room and opened again. Carry on with the next one.
+      moveOn(1200);
+      return () => clearTimeout(timer);
+    }
+    wiped.current = turn;
     cut(100);
     const wipe = animate(100, 30, {
       duration: 2.2,
-      delay: turn ? 1.5 : 0.8,
+      delay: turn ? 1.5 : 0.3,
       ease: [0.65, 0, 0.15, 1],
       onUpdate: cut,
       onComplete: () => moveOn(2600),
@@ -117,7 +131,7 @@ export function Rooms() {
     };
     tour.current = { pause, resume: () => paused && moveOn(1800) };
     return pause;
-  }, [turn, reduced]);
+  }, [turn, reduced, settled]);
 
   const follow = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === 'pointerdown') {

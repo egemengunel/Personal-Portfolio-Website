@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { APPS, type AppSlug, type LabApp } from './apps';
-import { PiDrop, PiScan, PiShieldWarning } from 'react-icons/pi';
-import { Tile } from './AntennaTiles';
+import { AntennaTiles } from './AntennaTiles';
 import { Device, Makeover } from './devices';
 import { FlashCard } from './FlashCard';
 import { file } from './files';
@@ -66,14 +65,15 @@ const LOCK_SCREENS = [
 const CHAPTERS: Record<AppSlug, ReactNode> = {
   lucid: (
     <>
-      <section className="chapter side side-top">
-        <h2>Studying took three apps.</h2>
+      <section className="chapter side side-wide">
         <div>
+          <h2>Studying took three apps.</h2>
           <p className="chapter-text">
             One for flashcards, one for quizzes, one for asking a chatbot. None of them shared anything, so the same lecture slides went in three times. A friend and I were students and tired of it, so we built one app on one pile of notes.
           </p>
           <Facts of="lucid" />
         </div>
+        <Device name="lucid-collection" on="ipad" alt="Mathematics on iPad, with its flashcards, quizzes, images and files on one page" />
       </section>
       <section className="chapter">
         <h2>The color is mine. The structure is Apple’s.</h2>
@@ -184,23 +184,23 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
       </section>
       <section className="chapter">
         <h2>One photo, one screen, three designs.</h2>
-        <div className="chapter-media steps">
+        <div className="chapter-media trio trio-tall">
           <figure>
-            <Device name="hs-create" alt="A living room photo with three styles and two colors attached to it" />
+            <Device name="hs-create" on="duo-closed" alt="On a closed iPhone Duo, a living room photo with three styles and two colors attached to it" />
             <figcaption>
               <strong>Choose</strong>
               Up to three styles and three colors. Each one attaches itself to your photo.
             </figcaption>
           </figure>
           <figure>
-            <Device name="hs-designing" alt="The photo inside a ring of color, with the text Redesigning your room" />
+            <Device name="hs-designing" on="duo-closed" alt="The photo inside a ring of color, with the text Redesigning your room" />
             <figcaption>
               <strong>Wait</strong>
               The choices melt into a ring of their own colors. You can leave the app, and it carries on.
             </figcaption>
           </figure>
           <figure>
-            <Device name="hs-result" alt="The finished Coastal living room, the first of three" />
+            <Device name="hs-result" on="duo-closed" alt="The finished Scandinavian living room, the first of three" />
             <figcaption>
               <strong>Compare</strong>
               One design for each style, all saved. Remix the one that’s nearly right.
@@ -346,12 +346,13 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <h2>The verdict comes before the name.</h2>
         <p className="chapter-text">
           With a hornet on the curtain, the first question is whether it’s dangerous. So the answer opens with one word, then
-          what to do about it, and the species comes last.
+          what to do about it, and the species comes last. On an open iPhone Duo, the photo takes one side and the answer
+          takes the other.
         </p>
-        <div className="chapter-media verdicts">
-          <Device name="ant-result" alt="Venomous. It stings hard near its nest and is calm away from it. Give it space. European Hornet." />
-          <Device name="ant-caution" alt="Use Caution. It stings once and dies and pollinates crops widely. Scrape the sting out. Western Honey Bee." />
-          <Device name="ant-harmless" alt="Harmless. It tastes foul to birds and migrates enormous distances. Leave it be. Monarch." />
+        <div className="chapter-media trio">
+          <Device name="ant-result" on="duo-open" alt="Venomous. It stings hard near its nest and is calm away from it. Give it space. European Hornet." />
+          <Device name="ant-caution" on="duo-open" alt="Use Caution. It stings once and dies and pollinates crops widely. Scrape the sting out. Western Honey Bee." />
+          <Device name="ant-harmless" on="duo-open" alt="Harmless. It eats aphids in numbers and migrates to hills. Let it work. Convergent Lady Beetle." />
         </div>
       </section>
       <section className="chapter side side-flip">
@@ -370,39 +371,26 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           </p>
         </div>
       </section>
-      <section className="chapter side">
-        <div>
-          <h2>One tile carries the whole app.</h2>
-          <p className="chapter-text">
-            A label, one large value, and a line that says what it means. The same shape reports the weather, coaches you
-            while you frame the photo, and tells you what to do about what you found. That’s why the camera feels like part
-            of the app, and the shutter stays gray until the photo is one it can read.
-          </p>
-        </div>
-        <div className="three-tiles">
-          <figure>
-            <Tile className="tile-b" icon={<PiDrop />} label="Humidity" value="92%" note="Damp air keeps bugs close to cover." />
-            <figcaption>A condition</figcaption>
-          </figure>
-          <figure>
-            <Tile className="tile-c" icon={<PiScan />} label="Framing" value="Fill the frame" note="One bug, not the whole leaf." />
-            <figcaption>An instruction</figcaption>
-          </figure>
-          <figure>
-            <Tile className="tile-d" icon={<PiShieldWarning />} label="What to do" value="Stay calm" note="Lone foragers ignore you; avoid the nest." />
-            <figcaption>An answer</figcaption>
-          </figure>
-        </div>
+      <section className="chapter">
+        <h2>One tile carries the whole app.</h2>
+        <p className="chapter-text">
+          A label, one large value, and a line that says what it means. The same shape reports the weather, coaches you
+          while you frame the photo, and tells you what to do about what you found. That’s why the camera feels like part
+          of the app, and the shutter stays gray until the photo is one it can read.
+        </p>
+        <AntennaTiles />
       </section>
-      <section className="chapter side side-wide">
+      <section className="chapter side">
         <div>
           <h2>Drawn for a phone nobody had yet.</h2>
           <p className="chapter-text">
-            I laid Antenna out for iPhone Duo weeks before it went on sale, against a screen size instead of a device. Open
-            it, and the photo takes one side while the answer takes the other.
+            I laid Antenna out for iPhone Duo weeks before it went on sale, against a screen size instead of a device. Closed,
+            the buttons stand in a column at the side, and the content keeps the rest.
           </p>
         </div>
-        <Device name="ant-result" on="duo-open" alt="A hornet beside its verdict and details on an open iPhone Duo" />
+        <div className="screens">
+          <Device name="ant-forecast" on="duo-closed" alt="Bugs Out Today on a closed iPhone Duo, winding down until 3 PM" />
+        </div>
       </section>
     </>
   ),

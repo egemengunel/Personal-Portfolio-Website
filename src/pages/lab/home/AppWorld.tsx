@@ -74,6 +74,8 @@ function outline(cx: number, cy: number, w: number, h: number, radius: number, p
 /** One opening of an app. Opening the same app again later is a new visit. */
 export interface Visit {
   id: number;
+  /** Later openings lie above earlier ones. */
+  order: number;
   app: LabApp;
   /** Opened over another app, so it grows out of the icon at the end of that page. */
   fromNext: boolean;
@@ -81,13 +83,16 @@ export interface Visit {
 
 interface AppWorldProps {
   visit: Visit;
-  /** Covered means another app was opened over this one. */
-  phase: 'open' | 'covered' | 'closing';
+  /**
+   * Ready means drawn and waiting behind its icon, so opening it only has to move it.
+   * Covered means another app was opened over this one.
+   */
+  phase: 'ready' | 'open' | 'covered' | 'closing';
   /** The newest visit. Only that one moves the home page. */
   leads: boolean;
   onClose: () => void;
   onNext: (slug: AppSlug) => void;
-  /** Closed or fully covered, so it can be unmounted. */
+  /** Closed or fully covered, so it can go back to waiting. */
   onGone: (id: number) => void;
 }
 
@@ -97,7 +102,7 @@ interface AppWorldProps {
  * the first and last few frames. The home page behind shrinks, dims and blurs.
  */
 export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWorldProps) {
-  const { id, app, fromNext } = visit;
+  const { id, order, app, fromNext } = visit;
   const reduced = useReducedMotion();
   // 0 is the icon and 1 is full screen, for the size, the position and the home page.
   const size = useMotionValue(0);
@@ -105,6 +110,13 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
   const away = useMotionValue(fromNext ? 1 : 0);
   const pose = useRef<Pose | null>(null);
   const closing = useRef(false);
+  /** The resting icon a closing app returns to, while that holds still. */
+  const rest = useRef<Pose | null>(null);
+  const opened = useRef(0);
+  // Read once, not in every frame: asking for a size makes Safari lay the page out again.
+  const height = useRef(0);
+  const base = useRef(0);
+  const waiting = useRef(phase === 'ready');
   const leading = useRef(leads);
   leading.current = leads;
   const root = useRef<HTMLDivElement>(null);
@@ -122,7 +134,25 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
   // While it moves, an app is a layer over the part of the home page in view, with its own
   // scrolling. It is not position: fixed, because Safari paints flat strips behind its bars for that.
   useLayoutEffect(() => {
+    waiting.current = phase === 'ready';
+    if (phase === 'ready') {
+      closing.current = false;
+      pose.current = null;
+      [size, place, away].forEach((value) => value.set(0));
+      scroller.current!.scrollTop = 0;
+      root.current!.style.top = scrim.current!.style.top = '';
+    }
+    if (phase !== 'open' || size.get() !== 0) return;
+    opened.current = performance.now();
+    if (fromNext) away.set(1);
     root.current!.style.top = scrim.current!.style.top = `${window.scrollY}px`;
+  }, [phase, fromNext, size, place, away]);
+
+  useLayoutEffect(() => {
+    const measure = () => (height.current = root.current!.offsetHeight);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, []);
 
   // Once it lands it becomes the document, so iOS Safari runs it under its bars.
@@ -160,12 +190,12 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       const h = away.get();
 
       if (reduced) {
-        root.current.style.opacity = String(t);
+        root.current.style.opacity = waiting.current ? '0' : String(t);
         art.current.style.visibility = under.current.style.visibility = 'hidden';
         return;
       }
 
-      if (home && leading.current) {
+      if (home && leading.current && !waiting.current) {
         const still = h === 0 || (t === 1 && h === 1);
         home.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
         home.style.transform = still ? '' : `scale(${mix(1, 0.94, h)})`;
@@ -173,11 +203,22 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       }
       scrim.current.style.opacity = String((fromNext && !closing.current ? t : h) * 0.3);
 
-      // Closing follows the live icon, which may still be settling.
-      if (closing.current) pose.current = poseOf(homeIcon(app.slug));
-      const from = (pose.current ??= poseOf(fromNext ? nextIcon(app.slug) : homeIcon(app.slug)));
       const W = window.innerWidth;
-      const H = root.current.offsetHeight;
+      const H = height.current;
+      // Closing returns to the icon, which still moves with the home page it sits on.
+      if (closing.current) {
+        const still = rest.current;
+        const s = mix(1, 0.94, h);
+        pose.current = still
+          ? {
+              cx: W / 2 + (still.cx - W / 2) * s,
+              cy: window.innerHeight / 2 + (still.cy - window.innerHeight / 2) * s,
+              size: still.size * s,
+              angle: still.angle,
+            }
+          : poseOf(homeIcon(app.slug));
+      }
+      const from = (pose.current ??= poseOf(fromNext && !waiting.current ? nextIcon(app.slug) : homeIcon(app.slug)));
       const full = t === 1 && q === 1;
       // On a wide screen the width leads, so the page keeps its proportions and its sides.
       const w = mix(from.size, W, W > H ? 1 - (1 - t) ** 1.35 : t);
@@ -188,9 +229,10 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       // Landed: the real icon is in exactly this spot, so hand over to it.
       const landed = closing.current && t === 0 && q === 0;
       // Opacity, because the parts inside set their own visibility and would stay behind.
-      root.current.style.opacity = landed ? '0' : '';
+      // Waiting is not quite zero, or the browser would not keep it drawn.
+      root.current.style.opacity = waiting.current ? '.002' : landed ? '0' : '';
       const icon = homeIcon(app.slug);
-      if (icon) icon.style.opacity = landed ? '' : '0';
+      if (icon && !waiting.current) icon.style.opacity = landed ? '' : '0';
 
       const radius = Math.min(Math.min(w, tall) * 0.26, 72) * (1 - ramp(t, 0.94, 1));
       const toward = Math.max(-1, Math.min(1, (from.cy - H / 2) / (H * 0.2)));
@@ -206,18 +248,21 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       page.current.style.transform = full
         ? 'none'
         : `translate(${cx - (W * scale) / 2}px, ${cy - tall / 2}px) scale(${scale})`;
-      page.current.style.opacity = String(ramp(t, 0.01, 0.06));
+      page.current.style.opacity = waiting.current ? '1' : String(ramp(t, 0.01, 0.06));
 
+      // Both icons keep one size in the layout and only ever scale.
       const a = art.current.style;
-      a.width = a.height = `${from.size}px`;
-      a.transform = `translate(${cx - w / 2}px, ${cy - tall / 2}px) scale(${w / from.size}, ${tall / from.size})`;
+      if (!base.current) {
+        base.current = Math.round(from.size);
+        for (const image of [art.current, under.current]) image.style.width = image.style.height = `${base.current}px`;
+      }
+      a.transform = `translate(${cx - w / 2}px, ${cy - tall / 2}px) scale(${w / base.current}, ${tall / base.current})`;
       a.opacity = String(1 - ramp(t, 0.04, 0.15));
       a.visibility = t > 0.15 ? 'hidden' : 'visible';
 
       // A copy of the icon lies under the window and casts the icon's own shadow. It is
       // outside the clip and tilts with the window, so nothing changes at the swap.
       const u = under.current.style;
-      u.width = u.height = a.width;
       u.transform = a.transform;
       u.opacity = String(1 - ramp(t, 0.06, 0.3));
       u.visibility = t > 0.3 ? 'hidden' : 'visible';
@@ -238,33 +283,55 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     return () => {
       stops.forEach((stop) => stop());
       if (home && leading.current) home.style.transform = home.style.filter = '';
-      homeIcon(app.slug)?.style.removeProperty('opacity');
+      if (!waiting.current) homeIcon(app.slug)?.style.removeProperty('opacity');
     };
-  }, [app.slug, fromNext, size, place, away, reduced]);
+  }, [app.slug, fromNext, phase === 'ready', size, place, away, reduced]);
 
   useEffect(() => {
+    if (phase === 'ready') {
+      startTransition(() => setLanded(false));
+      return;
+    }
     closing.current = phase === 'closing';
+    rest.current = null;
+    // The icons need a moment to settle behind an opening app. Until then, follow the live one.
+    const home = document.querySelector<HTMLElement>('.lh main');
+    if (closing.current && home && performance.now() - opened.current > 1500) {
+      const moved = home.style.transform;
+      home.style.transform = '';
+      rest.current = poseOf(homeIcon(app.slug));
+      home.style.transform = moved;
+    }
     const to = closing.current ? 0 : 1;
     const springs = closing.current ? CLOSE : OPEN;
     const fade = { duration: 0.2 };
-    const run = [
-      animate(size, to, reduced ? fade : springs.size),
-      animate(place, to, reduced ? fade : springs.place),
-      animate(away, to, reduced ? fade : springs.home),
-    ];
+    let run: ReturnType<typeof animate>[] = [];
     let live = true;
     let timer = 0;
-    if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
-    // The rest of the page arrives once nothing is moving, in slices that never block a frame.
-    if (phase === 'open') Promise.all(run).then(() => live && startTransition(() => setLanded(true)));
+    let frame = 0;
+    const go = () => {
+      run = [
+        animate(size, to, reduced ? fade : springs.size),
+        animate(place, to, reduced ? fade : springs.place),
+        animate(away, to, reduced ? fade : springs.home),
+      ];
+      if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
+      // The rest of the page arrives once nothing is moving, in slices that never block a frame.
+      if (phase === 'open') Promise.all(run).then(() => live && startTransition(() => setLanded(true)));
+    };
+    // The first frame draws the whole page and can take several frames' time. A spring started
+    // before it would skip its own beginning. One turned around midway must keep its speed.
+    if (size.get() === 0 || size.get() === 1) frame = requestAnimationFrame(() => (frame = requestAnimationFrame(go)));
+    else go();
     // A covered app finishes opening underneath, then goes once it is out of sight.
     if (phase === 'covered') timer = window.setTimeout(() => onGone(id), 700);
     return () => {
       live = false;
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
       run.forEach((controls) => controls.stop());
     };
-  }, [id, phase, onGone, size, place, away, reduced]);
+  }, [id, phase, app.slug, onGone, size, place, away, reduced]);
 
   useEffect(() => {
     if (phase !== 'open') return;
@@ -276,14 +343,16 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
 
   return (
     <>
-      <div className="world-scrim" ref={scrim} style={{ zIndex: 50 + id }} />
+      <div className="world-scrim" ref={scrim} style={{ zIndex: 50 + order }} />
       <div
         ref={root}
         className="world"
         role="dialog"
         aria-label={app.name}
         tabIndex={-1}
-        style={{ zIndex: 50 + id, color: world.ink, pointerEvents: phase === 'open' ? 'auto' : 'none' }}
+        aria-hidden={phase === 'ready'}
+        {...(phase === 'ready' ? { inert: '' } : {})}
+        style={{ zIndex: 50 + order, color: world.ink, pointerEvents: phase === 'open' ? 'auto' : 'none' }}
       >
         <div className="world-turn" ref={turn}>
           <img ref={under} className="world-art world-under" src={app.icon} alt="" />

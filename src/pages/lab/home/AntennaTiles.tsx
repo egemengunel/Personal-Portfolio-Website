@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { PiBugBeetle, PiCalendar, PiCaretDoubleUp, PiCaretRight, PiCloud, PiDrop, PiNavigationArrow, PiTree } from 'react-icons/pi';
+import { PiBugBeetle, PiCalendar, PiCaretDoubleUp, PiCaretRight, PiCloud, PiDrop, PiNavigationArrow, PiScan, PiShieldWarning, PiTree } from 'react-icons/pi';
 
 interface TileProps {
   className: string;
@@ -11,7 +11,7 @@ interface TileProps {
   children?: ReactNode;
 }
 
-export const Tile = ({ className, icon, label, value, note, children }: TileProps) => (
+const Tile = ({ className, icon, label, value, note, children }: TileProps) => (
   <div className={`tile ${className}`}>
     {children}
     <p className="tile-label">
@@ -40,10 +40,10 @@ export function Curve({ d, width = 3.4, opacity = 1, delay = 0 }: { d: string; w
   );
 }
 
-/** Antenna's Home tiles, drawn in code instead of shown as pictures so they stay sharp at any size. */
+/** Antenna's tiles from Home, the camera and the answer, drawn in code instead of shown as pictures so they stay sharp at any size. */
 export function AntennaTiles() {
   return (
-    <div className="tiles">
+    <div className="chapter-media tiles">
       <div className="tile tile-wide">
         <p className="tile-top">
           <span>
@@ -80,6 +80,8 @@ export function AntennaTiles() {
           <circle cx="95" cy="60" r="3.600" fill="#fff" />
         </svg>
       </Tile>
+      <Tile className="tile-f" icon={<PiScan />} label="Framing" value="Fill the frame" note="One bug, not the whole leaf." />
+      <Tile className="tile-g" icon={<PiShieldWarning />} label="What to do" value="Stay calm" note="Lone foragers ignore you; avoid the nest." />
     </div>
   );
 }
