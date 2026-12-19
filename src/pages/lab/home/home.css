@@ -50,11 +50,45 @@
 .cluster-home[data-paused='true'] .cluster-icon img { animation-play-state: paused; }
 /* iOS darkens an icon under the finger. */
 .cluster-icon:active img { filter: brightness(.72) drop-shadow(0 12px 14px #1b1b1f33); }
+/* From first sketch to App Store: drawn in pencil, then the color blooms and the drawing comes apart. */
+@property --bloom { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.cluster-sketch { position: absolute; inset: 0; pointer-events: none; animation: drift 18s ease-in-out 2; --late: calc(var(--i) * .12s); }
+.cluster-sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sketch-paper {
+  fill: #fbfbfd; stroke: #fbfbfd; stroke-width: 4;
+  /* Two soft circles that grow into each other, so the edge is not a perfect ring. */
+  -webkit-mask: radial-gradient(circle at var(--x) var(--y), #0000 calc(var(--bloom) - 34%), #000 var(--bloom)), radial-gradient(circle at calc(100% - var(--x)) calc(112% - var(--y)), #0000 calc(var(--bloom) - 72%), #000 calc(var(--bloom) - 30%));
+  mask: radial-gradient(circle at var(--x) var(--y), #0000 calc(var(--bloom) - 34%), #000 var(--bloom)), radial-gradient(circle at calc(100% - var(--x)) calc(112% - var(--y)), #0000 calc(var(--bloom) - 72%), #000 calc(var(--bloom) - 30%));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  animation: sketch-bloom .95s cubic-bezier(.45, 0, .25, 1) calc(1.25s + var(--late)) both;
+}
+.sketch-lines, .sketch-light, .sketch-ripple { fill: none; stroke: #3d3d45; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.sketch-lines, .sketch-grain { animation: sketch-gone .4s ease-in calc(1.45s + var(--late)) both; }
+.sketch-lines :is(path, circle) { stroke-dasharray: 1 1.1; animation: sketch-line .7s cubic-bezier(.5, 0, .2, 1) calc(var(--from) + var(--i) * .07s) both; }
+.sketch-lines .guides { --from: .05s; stroke-width: 2; opacity: .3; }
+.sketch-lines .edges { --from: .2s; stroke-width: 3; opacity: .4; }
+.sketch-lines .first { --from: .25s; stroke-width: 4.5; opacity: .74; }
+.sketch-lines .again { --from: .42s; stroke-width: 3; opacity: .46; }
+.sketch-lines .hatching { --from: .6s; stroke-width: 5; opacity: .34; animation-timing-function: linear; }
+.sketch-light { stroke: #fff; stroke-width: 7; animation: sketch-apart 1s cubic-bezier(.3, 0, .5, 1) calc(1.5s + var(--late)) both; }
+.sketch-ripple { animation: sketch-ripple .9s cubic-bezier(.2, 0, .4, 1) calc(1.55s + var(--late)) both; }
+.sketch-sheen rect { transform: skewX(-18deg); animation: sketch-sheen .85s cubic-bezier(.4, 0, .3, 1) calc(1.65s + var(--late)) both; }
+/* The icon breathes in as it fills. A property of its own, because transform belongs to dragging. */
+.is-sketch { animation: sketch-settle 1s cubic-bezier(.3, 0, .2, 1) calc(1.3s + var(--i) * .12s) both; }
+@keyframes sketch-line { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes sketch-bloom { from { --bloom: 0%; } to { --bloom: 175%; } }
+@keyframes sketch-gone { to { opacity: 0; } }
+@keyframes sketch-apart { 0% { opacity: 0; transform: none; filter: blur(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.32) rotate(4deg); filter: blur(6px); } }
+@keyframes sketch-ripple { 0% { opacity: 0; transform: none; filter: blur(0); } 20% { opacity: .5; } 100% { opacity: 0; transform: scale(1.2); filter: blur(5px); } }
+@keyframes sketch-sheen { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(1280px) skewX(-18deg); } }
+@keyframes sketch-settle { 0%, 100% { scale: 1; } 45% { scale: 1.045; } }
 @keyframes drift { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-2px); } 75% { transform: translateY(2px); } }
 .cluster-caption { margin-top: clamp(24px, 4vh, 44px); min-height: 3em; color: var(--soft); }
 .cluster-caption span { display: inline-block; }
 .cluster-first h1 { font: 400 clamp(64px, 13vw, 190px)/.9 var(--serif); letter-spacing: -.035em; }
 .cluster-line { font: italic 400 clamp(24px, 3vw, 40px)/1.15 var(--serif); letter-spacing: -.01em; margin: 18px 0 20px; }
+/* Breaks at the comma or not at all. */
+.cluster-line span { display: inline-block; }
 .cluster-first .links { justify-content: center; }
 
 /* The opened app */

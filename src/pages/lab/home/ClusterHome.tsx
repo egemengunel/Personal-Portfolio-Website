@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { APPS, type AppSlug } from './apps';
+import { DRAWING, Sketch } from './Sketch';
 import { ContactLinks, Experience, type HomeProps } from './shared';
 
 /** Settles without swinging past its mark. */
 const SETTLE = { type: 'spring', stiffness: 200, damping: 30 } as const;
+
+/** The icons are drawn once per visit, not every time the home page comes back. */
+let drawn = false;
 
 /**
  * The cover of the portfolio PDF, alive. The icons rest at their tilt,
@@ -14,6 +18,18 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
   const [active, setActive] = useState<AppSlug | null>(null);
   const reduced = useReducedMotion();
   const dragged = useRef(false);
+
+  const [sketching, setSketching] = useState(!drawn && !paused && !reduced);
+  // Opening an app ends the drawing, because the app starts from the real icon.
+  if (paused && sketching) setSketching(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      drawn = true;
+      setSketching(false);
+    }, DRAWING);
+    return () => clearTimeout(timer);
+  }, []);
+
   const activeIndex = APPS.findIndex((a) => a.slug === active);
   const activeApp = APPS[activeIndex];
 
@@ -58,6 +74,7 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
         <motion.div className="cluster" style={{ rotateX, rotateY }}>
           {APPS.map((app, i) => {
             const isActive = app.slug === active;
+            const drift = { animationDelay: `${i * -1.7}s`, animationDuration: `${16 + i}s` };
             const aside = activeIndex < 0 ? 0 : Math.sign(i - activeIndex);
             return (
               <motion.button
@@ -84,19 +101,16 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                 onClick={() => !dragged.current && onOpen(app.slug)}
               >
                 <motion.span
-                  className="cluster-drag"
+                  className={`cluster-drag${sketching ? ' is-sketch' : ''}`}
                   drag
                   dragSnapToOrigin
                   dragElastic={0.4}
                   dragTransition={{ bounceStiffness: 220, bounceDamping: 30 }}
+                  style={{ '--i': i } as CSSProperties}
                   onDragStart={() => (dragged.current = true)}
                 >
-                  <img
-                    src={app.icon}
-                    alt=""
-                    draggable={false}
-                    style={{ animationDelay: `${i * -1.7}s`, animationDuration: `${16 + i}s` }}
-                  />
+                  <img src={app.icon} alt="" draggable={false} style={drift} />
+                  {sketching && <Sketch slug={app.slug} index={i} drift={drift} />}
                 </motion.span>
               </motion.button>
             );
@@ -115,7 +129,9 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
         </p>
 
         <h1>Egemen Günel</h1>
-        <p className="cluster-line">I design iPhone apps, then I build them.</p>
+        <p className="cluster-line">
+          Product and design engineer, <span>from first sketch to App Store</span>
+        </p>
         <ContactLinks />
       </section>
       <Experience />

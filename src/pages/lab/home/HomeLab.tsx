@@ -10,6 +10,7 @@ import { APPS, getApp, type AppSlug, type LabApp } from './apps';
 import { AppWorld, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
 import { prepare } from './prepare';
+import { DRAWING } from './Sketch';
 import { AppHeader } from './AppHeader';
 
 /** Going home, anything another app was opened over is out of sight and can go. */
@@ -93,8 +94,8 @@ export default function HomeLab() {
   useEffect(() => {
     if (!missing) return;
     let live = true;
-    // The first one waits for the icons to arrive.
-    const pause = new Promise((done) => setTimeout(done, ready.length ? 120 : 600));
+    // The first one waits for the icons to be drawn.
+    const pause = new Promise((done) => setTimeout(done, ready.length ? 120 : DRAWING));
     Promise.all([prepare(missing.slug), pause]).then(() => {
       if (!live) return;
       setWorlds((old) =>

@@ -57,7 +57,7 @@ export function Experience() {
       </ul>
       <footer>
         <p>
-          Open to iOS, design engineering and product design roles in Germany and Poland.{' '}
+          Open to product engineering, design engineering, iOS and product design roles in Germany and Poland.{' '}
           <a href={EMAIL}>Email me</a> and I’ll send my CV.
         </p>
         <ContactLinks />
