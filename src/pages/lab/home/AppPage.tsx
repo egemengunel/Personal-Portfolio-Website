@@ -214,7 +214,7 @@ export function AppPage({ app, full, onNext }: { app: LabApp; full: boolean; onN
             {app.name}
           </p>
           <h1>
-            {/* Each sentence starts its own line when there is no room for both. */}
+            {/* Each sentence starts its own line. */}
             {app.headline.split(/(?<=\.) /).map((sentence) => (
               <span key={sentence}>{sentence} </span>
             ))}
