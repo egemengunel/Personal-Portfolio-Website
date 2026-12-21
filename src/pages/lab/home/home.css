@@ -54,8 +54,9 @@
 @property --bloom { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 .cluster-sketch { position: absolute; inset: 0; pointer-events: none; animation: drift 18s ease-in-out 2; --late: calc(var(--i) * .12s); }
 .cluster-sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sketch-paper, .sketch-cover { fill: #fbfbfd; stroke: #fbfbfd; stroke-width: 4; }
+.sketch-cover { animation: sketch-gone .01s linear calc(1.35s + var(--late)) both; }
 .sketch-paper {
-  fill: #fbfbfd; stroke: #fbfbfd; stroke-width: 4;
   /* Two soft circles that grow into each other, so the edge is not a perfect ring. */
   -webkit-mask: radial-gradient(circle at var(--x) var(--y), #0000 calc(var(--bloom) - 34%), #000 var(--bloom)), radial-gradient(circle at calc(100% - var(--x)) calc(112% - var(--y)), #0000 calc(var(--bloom) - 72%), #000 calc(var(--bloom) - 30%));
   mask: radial-gradient(circle at var(--x) var(--y), #0000 calc(var(--bloom) - 34%), #000 var(--bloom)), radial-gradient(circle at calc(100% - var(--x)) calc(112% - var(--y)), #0000 calc(var(--bloom) - 72%), #000 calc(var(--bloom) - 30%));

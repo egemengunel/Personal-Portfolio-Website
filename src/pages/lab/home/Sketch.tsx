@@ -111,6 +111,10 @@ export function Sketch({ slug, index, drift }: { slug: AppSlug; index: number; d
       <svg className="sketch-paper" viewBox="0 0 512 512">
         <path d={tile} />
       </svg>
+      {/* Safari only draws the masked paper once the bloom moves. Until then this one covers the icon. */}
+      <svg className="sketch-cover" viewBox="0 0 512 512">
+        <path d={tile} />
+      </svg>
       <svg className="sketch-sheen" viewBox="0 0 512 512">
         <clipPath id={`tile-${slug}`}>
           <path d={tile} />
