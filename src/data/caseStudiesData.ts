@@ -318,7 +318,7 @@ export const caseStudies: CaseStudy[] = [
           "Antenna has no score. Confidence changes the shape of the answer rather than sitting underneath it as a caveat. A high match gives you the verdict first, harmless or use caution or venomous, and then the name. As the match falls the screen becomes a shortlist instead: not sure about this one, three candidates with their own percentages and their own verdicts, and a line under them saying one option here can bite, treat it as the riskiest until you are sure.",
           "I tried confidence bars under each candidate, colored by severity, and took them out. A shorter bar for a lower match reads as this one matters less, and when the lowest match is the one that can hurt you, that is exactly backwards.",
           "The worst mistake is a different one: being sure, and wrong. A hornet called a hoverfly comes back as harmless. So on a confident answer the app also looks at its second and third guess, and if one of them is more dangerous, you get warned about that one too. The cost is that some harmless bugs come with a warning they did not need.",
-          "The identification runs on device against a bundled model, so the app is not asking a language model what it is looking at.",
+          "The identification runs on device against a bundled model, so the app is not asking a language model what it is looking at. It knows 450 species, and there are far more than that outside, which is one more reason it has to be able to say it is not sure.",
         ],
         media: [
           {
@@ -361,11 +361,9 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         id: 'where-it-is',
-        heading: 'Where it is',
+        heading: 'It is live',
         body: [
-          "Antenna v1.0 went live on 8 December 2026, on iPhone, iPhone Duo and iPad.",
-          "Telling it apart, the section that shows you similar species, was the screen I was least sure about, because I could not say what question it answers. It made it into 1.0, at the bottom of its screen.",
-          "The model knows 450 species, and there are far more than that outside. That is the limit I know about, and one more reason the app has to be able to say it is not sure.",
+          "Antenna is out, and you can download it on the App Store. It runs on iPhone, iPhone Duo and iPad, in 11 languages.",
         ],
       },
     ],
