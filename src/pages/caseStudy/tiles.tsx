@@ -4,7 +4,7 @@ import {
   PiCaretRight,
   PiChartLineUp,
   PiClockCounterClockwise,
-  PiCloudSunFill,
+  PiCloud,
   PiDrop,
   PiNavigationArrow,
   PiQuestion,
@@ -43,18 +43,18 @@ const TILES: Record<string, { className?: string; body: ReactNode }> = {
       <>
         <p className="ct-place">
           <span>
-            <PiNavigationArrow /> Ankara <PiCaretRight />
+            <PiNavigationArrow /> San Francisco <PiCaretRight />
           </span>
           <span>
-            24°&ensp;Partly Cloudy <PiCloudSunFill />
+            51°&ensp;Cloudy <PiCloud />
           </span>
         </p>
         <div className="ct-panel">
           <Label icon={<PiTree />}>Active species near you</Label>
-          <p className="ct-value">38</p>
-          <p className="ct-word">Very active</p>
+          <p className="ct-value">746</p>
+          <p className="ct-word">Active</p>
           <div className="ct-bar" />
-          <p className="ct-note">6 of them can sting or bite.</p>
+          <p className="ct-note">13 of them can sting or bite.</p>
         </div>
       </>
     ),
@@ -65,7 +65,7 @@ const TILES: Record<string, { className?: string; body: ReactNode }> = {
       <>
         <Label icon={<PiClockCounterClockwise />}>Your Finds</Label>
         <p className="ct-count">
-          12 <PiCaretRight />
+          4 <PiCaretRight />
         </p>
         <div className="ct-photos" />
       </>
@@ -83,38 +83,38 @@ const TILES: Record<string, { className?: string; body: ReactNode }> = {
           <circle cx="195" cy="108" r="20" fill="#fff" fillOpacity=".3" />
           <circle cx="195" cy="108" r="10" fill="#fff" />
         </svg>
-        <Label icon={<PiCaretDoubleUp />}>Peak Activity</Label>
-        <p className="ct-note">Most prominent during the day.</p>
+        <Label icon={<PiCaretDoubleUp />}>Bugs Out Today</Label>
+        <p className="ct-note">Few bugs out. Busiest during the day.</p>
       </>
     ),
   },
   'widget-gauge': {
     body: (
       <>
-        <Label icon={<PiChartLineUp />}>Averages</Label>
+        <Label icon={<PiChartLineUp />}>This Season</Label>
         <PiQuestion className="ct-help" />
         <svg viewBox="0 0 354 354" aria-hidden="true">
           {Array.from({ length: TICKS }, (_, i) => (
             <path
               key={i}
-              d={i === 19 ? 'M92 0H122' : 'M96 0H117'}
+              d={i === 16 ? 'M92 0H122' : 'M96 0H117'}
               transform={`translate(177 204) rotate(${135 + (270 / (TICKS - 1)) * i})`}
-              stroke={i === 19 ? '#2f6b00' : '#b4b4b4'}
-              strokeWidth={i === 19 ? 6 : 3}
+              stroke={i === 16 ? '#00b91c' : '#b4b4b4'}
+              strokeWidth={i === 16 ? 6 : 3}
               strokeLinecap="round"
             />
           ))}
-          <text x="177" y="198" fontSize="42">Above</text>
-          <text x="177" y="232" fontSize="23">average</text>
+          <text x="177" y="198" fontSize="42">Usual</text>
+          <text x="177" y="232" fontSize="18">for this time of year</text>
           <text x="95" y="315" fontSize="23">Low</text>
           <text x="259" y="315" fontSize="23">High</text>
         </svg>
       </>
     ),
   },
-  'widget-humidity': { body: <Small icon={<PiDrop />} label="Humidity" value="%54" note="Ideal conditions for mosquito breeding." /> },
-  'widget-sting-risk': { body: <Small icon={<PiShieldWarning />} label="Sting Risk" value="Low" note="Give paper wasp nests space, don’t swat." /> },
-  'widget-what-to-do': { body: <Small icon={<PiShieldWarning />} label="What to do" value="Nothing" note="To move it, cup it and release outside." /> },
+  'widget-humidity': { body: <Small icon={<PiDrop />} label="Humidity" value="92%" note="Damp air keeps bugs close to cover." /> },
+  'widget-sting-risk': { body: <Small icon={<PiShieldWarning />} label="Sting Risk" value="Moderate" note="Watch for the Western Honey Bee." /> },
+  'widget-what-to-do': { body: <Small icon={<PiShieldWarning />} label="What to do" value="Stay calm" note="Lone foragers ignore you; avoid the nest." /> },
   'widget-framing': { body: <Small icon={<PiScan />} label="Framing" value="Fill the frame" note="One bug, not the whole leaf." /> },
 };
 
