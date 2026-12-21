@@ -1,8 +1,8 @@
 /**
- * Content for the homepage prototypes at /lab/home. A separate copy on purpose,
- * like the other lab mocks, so experimenting here cannot break the real pages.
+ * Content for the homepage and the page of each app.
  */
 
+import { APP_INTROS } from '../../../data/pages';
 import { file } from './files';
 
 export type AppSlug = 'lucid' | 'homesketch' | 'cosmo-papers' | 'antenna';
@@ -36,7 +36,7 @@ export const APPS: LabApp[] = [
     icon: file('lucid-icon.webp'),
     tilt: 9,
     headline: 'Everything you study, in one place.',
-    body: 'Notes, PDFs, slides and photos go in. Flashcards, quizzes and a tutor that has read all of it come out.',
+    body: APP_INTROS.lucid,
     facts: [
       ['My part', 'Design and the whole iPhone app'],
       ['With', 'A friend on the backend'],
@@ -63,7 +63,7 @@ export const APPS: LabApp[] = [
     icon: file('homesketch-icon.webp'),
     tilt: 3,
     headline: 'See the room before you build it.',
-    body: 'One photo in. Your own room back in a new style, from the same angle, with the walls and windows where you left them.',
+    body: APP_INTROS.homesketch,
     facts: [
       ['My part', 'Design and engineering, on my own'],
       ['Choose from', 'More than thirty styles'],
@@ -89,7 +89,7 @@ export const APPS: LabApp[] = [
     icon: file('cosmo-papers-icon.webp'),
     tilt: -4,
     headline: 'The universe, on your Lock Screen.',
-    body: 'NASA has published a picture of space every day since 1995. Cosmo Papers turns them into wallpapers.',
+    body: APP_INTROS['cosmo-papers'],
     facts: [
       ['My part', 'Design and engineering, on my own'],
       ['First shipped', '2025'],
@@ -115,7 +115,7 @@ export const APPS: LabApp[] = [
     icon: file('antenna-icon.webp'),
     tilt: -8,
     headline: 'Know if it’s dangerous. Then know its name.',
-    body: 'Point the camera at a bug. The verdict comes first, the name second, and your photo never leaves the device.',
+    body: APP_INTROS.antenna,
     facts: [
       ['My part', 'Design and engineering, on my own'],
       ['Identifies', 'About 450 species, on the device'],
@@ -136,7 +136,7 @@ export const APPS: LabApp[] = [
   },
 ];
 
-export const getApp = (slug: string | null) => APPS.find((a) => a.slug === slug) ?? null;
+export const getApp = (slug: string | null | undefined) => APPS.find((a) => a.slug === slug) ?? null;
 
 export const EXPERIENCE: { when: string; what: string; detail: string; caseStudy?: string }[] = [
   {

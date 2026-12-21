@@ -1,41 +1,38 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import RootLayout from './layouts/RootLayout';
-import Home from './pages/Home';
+import HomeLab from './pages/lab/home/HomeLab';
+import { getApp } from './pages/lab/home/apps';
 
 const CaseStudyPage = lazy(() => import('./pages/caseStudy/CaseStudyPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const HomeLab = lazy(() => import('./pages/lab/home/HomeLab'));
+
+/** The homepage, or the homepage with one app open. One route, so opening an app never reloads it. */
+function Front() {
+  const { app: slug } = useParams();
+  const app = getApp(slug);
+  return slug && !app ? <NotFound /> : <HomeLab app={app} />;
+}
+
+/** Where the new site lived while it was being built. Links to it still work. */
+function OldLab() {
+  const [params] = useSearchParams();
+  return <Navigate to={`/${getApp(params.get('app'))?.slug ?? ''}`} replace />;
+}
 
 function App() {
   return (
     <ErrorBoundary>
-      <Routes>
-        {/* Homepage prototypes. Outside RootLayout, because they replace it. */}
-        <Route
-          path="lab/home"
-          element={
-            <Suspense fallback={null}>
-              <HomeLab />
-            </Suspense>
-          }
-        />
-        {/* Reached from inside each app. There is no list, so the bare path leads to the apps. */}
-        <Route path="case-studies" element={<Navigate to="/lab/home" replace />} />
-        <Route
-          path="case-studies/:slug"
-          element={
-            <Suspense fallback={null}>
-              <CaseStudyPage />
-            </Suspense>
-          }
-        />
-        <Route element={<RootLayout />}>
-          <Route index element={<Home />} />
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/:app?" element={<Front />} />
+          <Route path="lab/home" element={<OldLab />} />
+          {/* Reached from inside each app. There is no list, so the bare path leads to the apps. */}
+          <Route path="case-studies" element={<Navigate to="/" replace />} />
+          <Route path="case-studies/:slug" element={<CaseStudyPage />} />
           <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+        </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }

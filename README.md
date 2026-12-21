@@ -1,6 +1,6 @@
 # Personal Portfolio Website
 
-A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Visit the live site at [egemengunel.dev](https://egemengunel.dev)
+A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Visit the live site at [egemengunel.com](https://egemengunel.com)
 
 ## 🚀 Features
 
@@ -8,7 +8,6 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 - Project showcase with modal views
 - Interactive technology stack display
 - Social media links
-- Resume download
 - Smooth animations with Framer Motion
 
 ## 🛠 Tech Stack
@@ -46,7 +45,7 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 ## 👤 Author
 
 Egemen Günel
-- Website: [egemengunel.dev](https://egemengunel.dev)
+- Website: [egemengunel.com](https://egemengunel.com)
 - GitHub: [@egemengunel](https://github.com/egemengunel)
 - LinkedIn: [egemengunel](https://linkedin.com/in/egemengunel/)
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SocialLinks } from './SocialLinks';
-import { ROLE, CV_URL } from '../data/identity';
+import { ROLE } from '../data/identity';
 
 export function SiteHeader() {
   return (
@@ -28,17 +28,8 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* Right — nav, resume, socials */}
+        {/* Right — socials */}
         <nav className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-          <a
-            href={CV_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[13px] sm:text-sm text-gray-400 hover:text-gray-700 transition-colors whitespace-nowrap"
-          >
-            View Resume
-          </a>
-
           {/* Socials live in the footer on small screens, where there is room */}
           <span className="hidden md:inline w-px h-4 bg-gray-200" />
           <span className="hidden md:flex">

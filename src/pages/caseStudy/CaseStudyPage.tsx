@@ -7,15 +7,13 @@ import '@fontsource-variable/geist/wght.css';
 import '../lab/home/home.css';
 import './case.css';
 import { getCaseStudy } from '../../data/caseStudiesData';
+import { HOME, studyPage } from '../../data/pages';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APPS } from '../lab/home/apps';
 import { Chapters } from './Chapters';
 
 /** For a study that is not one of the apps on the homepage. */
 const PLAIN = { bg: '#d5dfec', base: '#d5dfec', ink: '#16202e', soft: '#45546a', button: '#16202e', onButton: '#fff' };
-
-/** Where the apps are. Becomes "/" when the new homepage replaces the old one. */
-const APPS_HOME = '/lab/home';
 
 const STUDIED = APPS.filter((app) => app.caseStudy);
 
@@ -33,12 +31,7 @@ export default function CaseStudyPage() {
   // The apps in their own order, round and round. Anything else leads to the first.
   const next = STUDIED[(STUDIED.findIndex((a) => a.slug === slug) + 1) % STUDIED.length];
 
-  useDocumentMeta({
-    title: study ? `${study.title} · Case Study` : 'Case Study · Egemen Günel',
-    description: study?.tagline ?? 'Case study.',
-    path: `/case-studies/${slug ?? ''}`,
-    image: study?.cover,
-  });
+  useDocumentMeta(study ? studyPage(study) : HOME);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -53,7 +46,9 @@ export default function CaseStudyPage() {
     };
   }, [world.base]);
 
-  if (!study) return <Navigate to={APPS_HOME} replace />;
+  // An app whose study is not written yet has its own page to show instead.
+  const home = app ? `/${app.slug}` : '/';
+  if (!study) return <Navigate to={home} replace />;
 
   // Coming from the app, the arrow is the same as the browser's own back button.
   const back = (event: MouseEvent) => {
@@ -78,7 +73,7 @@ export default function CaseStudyPage() {
       }
     >
       <header className="cs-header">
-        <Link to={app ? `${APPS_HOME}?app=${app.slug}` : APPS_HOME} onClick={back}>
+        <Link to={home} onClick={back}>
           <HiArrowLeft />
           {app ? app.name : 'Egemen Günel'}
         </Link>

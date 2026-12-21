@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/geist/wght.css';
 import './home.css';
 import { useDocumentMeta } from '../../../hooks/useDocumentMeta';
-import { APPS, getApp, type AppSlug, type LabApp } from './apps';
+import { APP_PAGES, HOME } from '../../../data/pages';
+import { APPS, type AppSlug, type LabApp } from './apps';
 import { AppWorld, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
 import { prepare } from './prepare';
@@ -44,12 +45,11 @@ function retire({ visits, ready, next }: Worlds, stay: (visit: Visit) => boolean
 }
 
 /**
- * The homepage prototype at /lab/home: four app icons, tap one and it opens.
- * Not linked from anywhere until it replaces the real homepage.
+ * The homepage: four app icons, tap one and it opens. An open app has its own address,
+ * /lucid for example, but it is the same page, so the icon can grow into it.
  */
-export default function HomeLab() {
-  const [params, setParams] = useSearchParams();
-  const app = getApp(params.get('app'));
+export default function HomeLab({ app }: { app: LabApp | null }) {
+  const navigate = useNavigate();
 
   const [worlds, setWorlds] = useState<Worlds>(() => {
     const none: Worlds = { visits: [], ready: [], next: 1 };
@@ -75,13 +75,13 @@ export default function HomeLab() {
   }
   const gone = useCallback((id: number) => setWorlds((old) => retire(old, (visit) => visit.id !== id)), []);
 
-  useDocumentMeta({ title: 'Homepage lab', description: 'Internal homepage prototype.', path: '/lab/home' });
+  useDocumentMeta(APP_PAGES.find((page) => page.path === `/${app?.slug}`) ?? HOME);
 
   // The open app lives in the URL, so the back button closes it.
-  const open = useCallback((slug: AppSlug) => setParams({ app: slug }), [setParams]);
+  const open = useCallback((slug: AppSlug) => navigate(`/${slug}`), [navigate]);
   // Moving on to the next app replaces this one, so back always leads home.
-  const next = useCallback((slug: AppSlug) => setParams({ app: slug }, { replace: true }), [setParams]);
-  const close = useCallback(() => setParams({}), [setParams]);
+  const next = useCallback((slug: AppSlug) => navigate(`/${slug}`, { replace: true }), [navigate]);
+  const close = useCallback(() => navigate('/'), [navigate]);
 
   // Once the window has landed, hand focus back to the icon it came from.
   const settled = visits.length === 0;

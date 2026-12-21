@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SocialLinks } from './SocialLinks';
-import { NAME, ROLE, LOCATION, CV_URL } from '../data/identity';
+import { NAME, ROLE, LOCATION } from '../data/identity';
 
 export function Footer() {
   return (
@@ -17,14 +17,6 @@ export function Footer() {
             <Link to="/" className="text-gray-400 hover:text-gray-700 transition-colors">
               Home
             </Link>
-            <a
-              href={CV_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-700 transition-colors"
-            >
-              Resume
-            </a>
             <a
               href="mailto:egemengunel@gmail.com"
               className="text-gray-400 hover:text-gray-700 transition-colors"

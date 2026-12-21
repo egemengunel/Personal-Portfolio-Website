@@ -52,9 +52,10 @@ to contain, the voice rules, and what never goes on the page.
 ### Case study page layout
 
 There is no page that lists case studies. Each one is reached from inside its app
-(`/lab/home?app=<slug>`), wears that app's colors from `src/pages/lab/home/apps.ts`,
+(`/<slug>`), wears that app's colors from `src/pages/lab/home/apps.ts`,
 and its arrow leads back there. `/case-studies/<slug>` still works as a link of its
-own, because CVs use it; the bare `/case-studies` redirects to the apps. Coughylyzer
+own, because CVs use it; the bare `/case-studies` redirects to the homepage, and a study
+that does not exist yet (HomeSketch) redirects to its app. Coughylyzer
 is not one of the four apps, so it is linked from its line in Experience.
 
 The page is `src/pages/caseStudy/`. The first screen is the whole story for someone
@@ -71,16 +72,19 @@ is a title that opens. Three decisions there are load-bearing:
 
 ### Routing
 
-`BrowserRouter` in `main.tsx`; routes declared in `App.tsx` under a single
-`RootLayout` (`SiteHeader` + `<Outlet/>` + `Footer`). Page components live in
-`src/pages/` and are lazy-loaded except `Home`. The new homepage and the case studies
-sit outside `RootLayout` and bring their own header.
+`BrowserRouter` in `main.tsx`; routes declared in `App.tsx`. The homepage and the four
+app pages are **one route** (`/:app?`, `src/pages/lab/home/HomeLab.tsx`): `/lucid` is the
+homepage with Lucid open. Splitting them would remount the page and kill the animation
+where the icon grows into the app. Any other single-segment address is the not found page.
 
-`SiteHeader` is global (identity, nav, resume, socials). Homepage-only intro
-content lives in `HomeIntro` — keep that split; putting homepage copy back into
-the header will leak it onto every route.
+The new site was built at `/lab/home?app=<slug>`, and those links still redirect. The code
+stayed in `src/pages/lab/home/`.
 
-Router does not reset scroll on navigation, so `ScrollToTop` does it.
+`Home.tsx`, `RootLayout`, `SiteHeader`, `Footer`, `Card`, `DetailModal` and the two
+`Project` arrays are the old homepage. No route uses them anymore.
+
+There is no CV on the site on purpose: there is one per role and country, and each person
+gets theirs by email.
 
 ### Cloudflare Pages constraints
 
@@ -92,10 +96,12 @@ Router does not reset scroll on navigation, so `ScrollToTop` does it.
 
 ### Per-route metadata
 
-`useDocumentMeta` sets title / description / OG / canonical on route change.
-**Social crawlers do not run JS**, so this only fixes the browser tab and the
-live DOM — every route still shares the tags baked into `index.html`. Real
-per-route share cards require prerendering, which is not set up.
+Titles and descriptions live in `src/data/pages.ts`. `useDocumentMeta` uses them for the
+browser tab. **Social crawlers do not run JS**, so the `share-pages` plugin in
+`vite.config.ts` also writes one HTML file per address (`dist/lucid.html`,
+`dist/case-studies/lucid.html`) with its own tags. It replaces the homepage tags in
+`index.html` by their exact text and fails the build when the two no longer match. All
+addresses share one picture, `public/share.jpg`.
 
 ### Assets
 

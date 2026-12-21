@@ -1,55 +1,21 @@
 import { useEffect } from 'react';
+import { SITE_URL, type Page } from '../data/pages';
 
-export const SITE_URL = 'https://egemengunel.dev';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/profile.jpeg`;
-
-interface DocumentMeta {
-  title: string;
-  description: string;
-  /** Path only, e.g. "/case-studies/lucid". */
-  path: string;
-  image?: string;
-}
-
-const setMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
-  let tag = document.head.querySelector<HTMLMetaElement>(selector);
-  if (!tag) {
-    tag = document.createElement('meta');
-    tag.setAttribute(attr, key);
-    document.head.appendChild(tag);
-  }
-  tag.setAttribute('content', content);
-};
+const set = (selector: string, attribute: string, value: string) =>
+  document.head.querySelector(selector)?.setAttribute(attribute, value);
 
 /**
- * Keeps the tab title and share tags in sync with the active route.
- *
- * Caveat: social crawlers do not run JavaScript, so this fixes the browser tab
- * and anything that renders after hydration — not the card Slack or LinkedIn
- * builds from the raw HTML. Per-route share cards need prerendering; see the
- * note in README under "Deploying".
+ * Keeps the tab title and the tags in index.html in step with the page as the visitor
+ * moves around. Link previews do not come from here: the build bakes those into the HTML.
  */
-export function useDocumentMeta({ title, description, path, image }: DocumentMeta) {
+export function useDocumentMeta({ title, description, path }: Page) {
   useEffect(() => {
     const url = `${SITE_URL}${path}`;
-    const ogImage = image ? (image.startsWith('http') ? image : `${SITE_URL}${image}`) : DEFAULT_OG_IMAGE;
-
     document.title = title;
-    setMeta('meta[name="description"]', 'name', 'description', description);
-    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
-    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
-    setMeta('meta[property="og:url"]', 'property', 'og:url', url);
-    setMeta('meta[property="og:image"]', 'property', 'og:image', ogImage);
-    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
-    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
-    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
-
-    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute('href', url);
-  }, [title, description, path, image]);
+    set('meta[name="description"]', 'content', description);
+    set('meta[property="og:title"]', 'content', title);
+    set('meta[property="og:description"]', 'content', description);
+    set('meta[property="og:url"]', 'content', url);
+    set('link[rel="canonical"]', 'href', url);
+  }, [title, description, path]);
 }

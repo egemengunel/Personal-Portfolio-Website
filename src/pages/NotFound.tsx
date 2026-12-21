@@ -1,27 +1,20 @@
 import { Link } from 'react-router-dom';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource-variable/geist/wght.css';
+import './lab/home/home.css';
+import { NAME } from '../data/pages';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
-export function NotFound() {
-  useDocumentMeta({
-    title: 'Not found · Egemen Günel',
-    description: 'That page does not exist.',
-    path: '/404',
-  });
+export default function NotFound() {
+  useDocumentMeta({ title: `Page not found · ${NAME}`, description: 'That page does not exist.', path: '/' });
 
   return (
-    <div className="pt-16 md:pt-24 pb-12">
-      <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Page not found</h1>
-      <p className="mt-3 text-sm md:text-base text-gray-500 max-w-md leading-relaxed">
-        That link does not point anywhere on this site.
+    <main className="lh not-found">
+      <h1>Page not found</h1>
+      <p>That link does not point anywhere on this site.</p>
+      <p className="links">
+        <Link to="/">Go to the homepage</Link>
       </p>
-      <Link
-        to="/"
-        className="mt-6 inline-flex text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
-      >
-        Back to the homepage
-      </Link>
-    </div>
+    </main>
   );
 }
-
-export default NotFound;
