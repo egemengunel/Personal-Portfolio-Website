@@ -35,6 +35,9 @@ export interface CaseStudyMedia {
    * shape rather than following it.
    */
   ownShape?: boolean;
+  /** For a video: an empty device frame laid over it, and the still shown until it plays. */
+  frame?: string;
+  poster?: string;
 }
 
 export interface CaseStudySection {

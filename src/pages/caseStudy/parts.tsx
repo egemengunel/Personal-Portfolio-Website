@@ -47,6 +47,11 @@ export function Figure({ media }: { media: CaseStudyMedia }) {
         <div className="ct-wrap ct-alone">
           <Tile media={media} />
         </div>
+      ) : media.type === 'video' && media.frame ? (
+        <div className="fig-phone">
+          <video src={media.url} poster={media.poster} muted loop playsInline autoPlay />
+          <img src={media.frame} alt="" />
+        </div>
       ) : media.type === 'video' ? (
         <video src={media.url} muted loop playsInline autoPlay />
       ) : media.compareWith && media.compareLayout !== 'rows' ? (

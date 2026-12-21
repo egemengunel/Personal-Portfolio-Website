@@ -51,7 +51,7 @@ export function Chapters({ study, icon }: LayoutProps) {
                   onClick={() => setOpen(isOpen ? open.filter((id) => id !== section.id) : [...open, section.id])}
                 >
                   <span>{section.heading}</span>
-                  {media[0] && <img src={media[0].compareWith ?? media[0].url} alt="" loading="lazy" />}
+                  {media[0] && <img src={media[0].poster ?? media[0].compareWith ?? media[0].url} alt="" loading="lazy" />}
                   <HiPlus />
                 </button>
               </h2>

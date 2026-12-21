@@ -24,10 +24,14 @@
 
 /* Figures */
 .fig img:not([src*='duo-']), .essay-lead { border-radius: 24px; }
-/* Lucid's screens carry their own iPhone frame. */
-.cs img[src*='/lucid/2026-12/'] { border-radius: 0; }
+/* These screens carry their own device frame. */
+.cs img:is([src*='/lucid/2026-12/'], [src*='/cosmo-papers/2026-12/']) { border-radius: 0; }
 .fig { display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
 .fig > img, .fig > video { max-height: min(78svh, 740px); width: auto; }
+/* A recording inside the same phone as the screenshots. */
+.fig-phone { position: relative; height: min(78svh, 740px); aspect-ratio: 680 / 1401; }
+.fig-phone video { position: absolute; left: 4.2%; top: 1.8%; width: 91.6%; height: 96.5%; object-fit: cover; border-radius: 13.5% / 6.2%; }
+.fig-phone img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fig figcaption { max-width: 38ch; text-align: center; font-size: 16px; line-height: 1.45; color: var(--on-world-soft); }
 .fig-rows { display: grid; gap: 28px; justify-items: center; text-align: center; }
 .fig-rows img { max-height: 44svh; width: auto; margin: 0 auto 8px; }
@@ -143,12 +147,13 @@
   .mix-hero > div { display: contents; }
   .mix-hero .cs-opening { width: 100%; padding-bottom: 36px; }
   .mix-hero .essay-lead { order: 1; max-width: 80vw !important; height: 44svh; margin: 0; border-radius: 24px 24px 0 0; }
-  .mix-hero .essay-lead[src*='/lucid/2026-12/'] { height: 52svh; margin-bottom: -6svh; border-radius: 0; }
+  .mix-hero .essay-lead:is([src*='/lucid/2026-12/'], [src*='/cosmo-papers/2026-12/']) { height: 52svh; margin-bottom: -6svh; border-radius: 0; }
   .mix-hero .cs-summary { order: 2; z-index: 1; width: 100vw; padding: 44px var(--edge) 28px; background: var(--paper); color: var(--text); }
   .mix-body .fig { order: -1; }
   .mix-body[data-beside='true'] { grid-template-columns: minmax(0, 1fr); }
   .mix-body[data-beside='false'] .mix-text { columns: 1; }
   .fig > img, .fig > video { max-height: 64svh; }
+  .fig-phone { height: 64svh; }
   .wipe-frame img { height: min(62svh, 560px); }
   .fig[data-span] > img { height: auto; }
   .fig[data-span] { width: 46%; }
