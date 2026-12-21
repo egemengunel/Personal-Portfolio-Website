@@ -94,6 +94,12 @@ gets theirs by email.
   Vite and configure the fallback and asset caching. Verify they survive in
   `dist/` after build changes.
 
+- **After a deploy, wait before loading the site, then purge the cache.** While Cloudflare
+  switches versions, a new script can be answered with `index.html` and cached as that for
+  a year, which leaves a blank page. Check with a throwaway query (`/assets/x.js?check=1`)
+  first. The inline script in `index.html` repairs visitors who hit it, and
+  `public/assets/404.html` is there so a missing asset is a 404 and not the homepage.
+
 ### Per-route metadata
 
 Titles and descriptions live in `src/data/pages.ts`. `useDocumentMeta` uses them for the

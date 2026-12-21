@@ -48,8 +48,9 @@ const nextIcon = (slug: AppSlug) =>
 /**
  * How far away the home page is right now: 0 is home and 1 is behind an app. Shared, because a
  * second app can open while the first is still closing, and both depend on it.
+ * `y` is where it was scrolled to while an app is the document, and null when it is the document itself.
  */
-const homePage = { away: 0 };
+export const homePage: { away: number; y: number | null } = { away: 0, y: null };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before `from`, 1 after `to`. */
@@ -224,6 +225,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     if (!settled || !world || !inner || !home) return;
     const html = document.documentElement;
     const homeY = window.scrollY;
+    homePage.y = homeY;
     const y = inner.scrollTop;
     Object.assign(home.style, { position: 'absolute', inset: '0 0 auto', height: '0', overflow: 'hidden', visibility: 'hidden' });
     html.style.overflow = '';
@@ -231,6 +233,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     window.scrollTo(0, y);
     return () => {
       const at = window.scrollY;
+      homePage.y = null;
       delete world.dataset.flow;
       inner.scrollTop = at;
       Object.assign(home.style, { position: '', inset: '', height: '', overflow: '', visibility: '' });

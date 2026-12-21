@@ -19,6 +19,41 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="The icons of Lucid, HomeSketch, Cosmo Papers and Antenna above the name Egemen Günel">
     <meta name="twitter:card" content="summary_large_image">
+    <script>
+      // While a new version goes out, a script can briefly arrive as the wrong file, and the
+      // browser would keep that copy and show a blank page. Fetch everything again and reload.
+      (function () {
+        function heal() {
+          var tries;
+          try {
+            tries = Number(sessionStorage.getItem('heal')) || 0;
+            if (tries >= 3) return;
+            sessionStorage.setItem('heal', tries + 1);
+          } catch (e) {
+            return;
+          }
+          var files = performance.getEntriesByType('resource').map(function (r) { return r.name; });
+          document.querySelectorAll('script[src], link[href]').forEach(function (el) { files.push(el.src || el.href); });
+          files = files.filter(function (url, i) {
+            return url.indexOf(location.origin + '/assets/') === 0 && /\.(js|css)$/.test(url) && files.indexOf(url) === i;
+          });
+          setTimeout(function () {
+            Promise.all(files.map(function (url) { return fetch(url, { cache: 'reload' }).catch(function () {}); }))
+              .then(function () { location.reload(); });
+          }, tries * 3000);
+        }
+        var healing = false;
+        function once() {
+          if (!healing) heal();
+          healing = true;
+        }
+        addEventListener('error', function (event) {
+          var el = event.target;
+          if (el !== window && /^(SCRIPT|LINK)$/.test(el.tagName) && (el.src || el.href).indexOf('/assets/') > 0) once();
+        }, true);
+        addEventListener('vite:preloadError', once);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

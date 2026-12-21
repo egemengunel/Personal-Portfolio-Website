@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { APPS, type AppSlug } from './apps';
+import { homePage } from './AppWorld';
 import { DRAWING, Sketch } from './Sketch';
 import { ContactLinks, Experience, type HomeProps } from './shared';
 
@@ -9,6 +10,9 @@ const SETTLE = { type: 'spring', stiffness: 200, damping: 30 } as const;
 
 /** The icons are drawn once per visit, not every time the home page comes back. */
 let drawn = false;
+
+/** Where the visitor left the home page when a case study replaced it. */
+let leftAt = 0;
 
 /**
  * The cover of the portfolio PDF, alive. The icons rest at their tilt,
@@ -28,6 +32,15 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
       setSketching(false);
     }, DRAWING);
     return () => clearTimeout(timer);
+  }, []);
+
+  // A case study scrolls the same document. Take the home page's own place back before an open
+  // app reads it. The apps come after this in the page, so their effects run later.
+  useLayoutEffect(() => {
+    window.scrollTo(0, leftAt);
+    return () => {
+      leftAt = homePage.y ?? window.scrollY;
+    };
   }, []);
 
   const activeIndex = APPS.findIndex((a) => a.slug === active);
