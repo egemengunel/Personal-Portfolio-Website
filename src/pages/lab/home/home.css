@@ -221,6 +221,10 @@
 .numbers dt { font-size: 17px; }
 /* Three moments on the same device. */
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+/* A closed and an open iPhone Duo at the same scale. */
+.duo-pair { display: flex; justify-content: center; align-items: center; gap: clamp(20px, 4vw, 64px); }
+.duo-pair .device:first-child { width: 28.6%; }
+.duo-pair .device:last-child { width: 53.2%; }
 .trio-tall { grid-template-columns: repeat(3, minmax(0, 350px)); justify-content: space-between; gap: 32px clamp(20px, 4vw, 72px); }
 .trio figcaption { margin-top: 22px; }
 .side-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
@@ -361,6 +365,9 @@
   .film-phone { width: min(88%, 340px); }
   .film-devices { aspect-ratio: 1380 / 2860; width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
   .trio { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .duo-pair { flex-direction: column; }
+  .duo-pair .device:first-child { width: 53.8%; }
+  .duo-pair .device:last-child { width: 100%; }
   .trio-tall { grid-template-columns: minmax(0, 300px); justify-content: center; gap: 44px; text-align: center; }
   .devices { width: 100%; gap: 28px 5%; }
   .on-ipad { width: 100%; }

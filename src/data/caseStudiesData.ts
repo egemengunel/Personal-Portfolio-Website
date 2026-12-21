@@ -302,11 +302,11 @@ export const caseStudies: CaseStudy[] = [
         ],
         media: [
           {
-            type: 'image',
-            url: '/case-studies/antenna/2026-12/camera-closer.webp',
-            compareWith: '/case-studies/antenna/2026-12/camera-steady.webp',
-            compareLabels: ['Move closer', 'Hold steady'],
-            caption: "Same table, two states. The shutter is gray in the first and white in the second.",
+            type: 'video',
+            url: '/case-studies/antenna/2026-12/camera.mp4',
+            poster: '/case-studies/antenna/2026-12/camera.webp',
+            frame: '/case-studies/antenna/2026-12/frame.webp',
+            caption: 'Closer, steady, and then the shutter lights up. Recreated from the app, because I had no bug at home to film.',
           },
         ],
       },
@@ -332,24 +332,24 @@ export const caseStudies: CaseStudy[] = [
         id: 'iphone-duo',
         heading: 'Designing for a phone that folds',
         body: [
-          "I started drawing Antenna for the iPhone Duo in September, a month before anybody could buy one. My first idea for the inside was that the tiles would say more. Peak Activity grew into the whole day, and everything else stayed where it was.",
-          "That is not what shipped. Open the phone now and it is two panes. Home keeps its tiles on one side, and whatever you tap opens on the other: Bugs Out Today, This Season or Sting Risk, the full screen and not a bigger tile. You can go through all three without leaving Home.",
+          "Antenna for the iPhone Duo was pretty straightforward. I explored a few ways people lay out their apps on it, and there was not much of a decision left after that.",
+          "When I first drew it in September, opening the phone gave you more. Bigger tiles, and a second row in Your Finds. But extra tiles are not a reason to open a phone. So now you see the detail of one of the views instead. It starts on Bugs Out Today, and when you tap This Season or Sting Risk, they open on the side.",
           "A result splits the same way. The photo takes one half, and the verdict and what to do take the other. On a closed phone the answer slides over the photo instead.",
-          "The two halves meet at the fold, so nothing you need to read or tap sits on it. Apple has a container for that in iOS 27.1. iPad uses the same two panes, and on an older version they are plain columns.",
-          "The cost is some repetition. The pane is never empty, so when you first open the phone, the Bugs Out Today tile sits right next to Bugs Out Today.",
+          "The two halves meet at the fold. Apple has a container for that in iOS 27.1, so I did not have to work out where the fold is. iPad uses the same two panes.",
+          "The cost is some repetition. The side panel is never empty, so when you first open the phone, the Bugs Out Today tile sits right next to Bugs Out Today.",
         ],
         media: [
           {
             type: 'image',
-            url: '/case-studies/antenna/2026-12/duo-forecast.webp',
+            url: '/case-studies/antenna/2026-12/duo-home-closed.webp',
             ownShape: true,
-            caption: "Closed. One screen at a time, with the buttons in a column under the camera.",
+            caption: "Closed, you get Home. The buttons stand in a column under the camera.",
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-12/duo-home.webp',
             ownShape: true,
-            caption: "Open. The day on one side, Home on the other.",
+            caption: "Open, Home moves over and Bugs Out Today opens beside it.",
           },
           {
             type: 'image',

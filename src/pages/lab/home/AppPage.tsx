@@ -373,16 +373,15 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
             </p>
         <AntennaTiles />
       </section>
-      <section className="chapter side">
-        <div>
-          <h2>Drawn for a phone nobody had yet.</h2>
-          <p className="chapter-text">
-            I laid Antenna out for iPhone Duo weeks before it went on sale, against a screen size instead of a device. Closed,
-            the buttons stand in a column at the side, and the content keeps the rest.
-          </p>
-        </div>
-        <div className="screens">
-          <Device name="ant-forecast" on="duo-closed" alt="Bugs Out Today on a closed iPhone Duo, winding down until 3 PM" />
+      <section className="chapter">
+        <h2>Open the phone, and the details open with it.</h2>
+        <p className="chapter-text">
+          On a closed iPhone Duo you get Home. Opening it doesn’t give you more tiles, it gives you the detail of one of them.
+          It starts on Bugs Out Today, and whatever you tap opens on the side.
+        </p>
+        <div className="chapter-media duo-pair">
+          <Device name="ant-home" on="duo-closed" alt="Home on a closed iPhone Duo, with active species, Bugs Out Today, humidity and Your Finds" />
+          <Device name="ant-home" on="duo-open" alt="An open iPhone Duo, with Bugs Out Today on the left and the Home tiles on the right" />
         </div>
       </section>
     </>

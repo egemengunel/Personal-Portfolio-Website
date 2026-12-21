@@ -30,7 +30,7 @@
 .fig > img, .fig > video { max-height: min(78svh, 740px); width: auto; }
 /* A recording inside the same phone as the screenshots. */
 .fig-phone { position: relative; height: min(78svh, 740px); aspect-ratio: 680 / 1401; }
-.fig-phone video { position: absolute; left: 4.2%; top: 1.8%; width: 91.6%; height: 96.5%; object-fit: cover; border-radius: 13.5% / 6.2%; }
+.fig-phone video { position: absolute; left: 3.8%; top: 1.6%; width: 92.4%; height: 96.9%; object-fit: cover; border-radius: 13.5% / 6.2%; }
 .fig-phone img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fig figcaption { max-width: 38ch; text-align: center; font-size: 16px; line-height: 1.45; color: var(--on-world-soft); }
 .fig-rows { display: grid; gap: 28px; justify-items: center; text-align: center; }
