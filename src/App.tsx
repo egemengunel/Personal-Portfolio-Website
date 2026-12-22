@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import HomeLab from './pages/lab/home/HomeLab';
-import { getApp } from './pages/lab/home/apps';
+import Home from './pages/home/Home';
+import { getApp } from './pages/home/apps';
 
 const CaseStudyPage = lazy(() => import('./pages/caseStudy/CaseStudyPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -11,13 +11,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 function Front() {
   const { app: slug } = useParams();
   const app = getApp(slug);
-  return slug && !app ? <NotFound /> : <HomeLab app={app} />;
-}
-
-/** Where the new site lived while it was being built. Links to it still work. */
-function OldLab() {
-  const [params] = useSearchParams();
-  return <Navigate to={`/${getApp(params.get('app'))?.slug ?? ''}`} replace />;
+  return slug && !app ? <NotFound /> : <Home app={app} />;
 }
 
 function App() {
@@ -26,7 +20,6 @@ function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/:app?" element={<Front />} />
-          <Route path="lab/home" element={<OldLab />} />
           {/* Reached from inside each app. There is no list, so the bare path leads to the apps. */}
           <Route path="case-studies" element={<Navigate to="/" replace />} />
           <Route path="case-studies/:slug" element={<CaseStudyPage />} />

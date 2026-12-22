@@ -24,7 +24,7 @@ Tailwind is only there for its reset in `src/index.css`.
 
 ### Where the content lives
 
-- Homepage and app pages: `src/pages/lab/home/apps.ts` (facts, colors, experience)
+- Homepage and app pages: `src/pages/home/apps.ts` (facts, colors, experience)
   and `AppPage.tsx` (the chapters of each app).
 - Case studies: `src/data/caseStudiesData.ts`, typed by `CaseStudy` in
   `src/types/caseStudy.ts`.
@@ -38,7 +38,7 @@ to contain, the voice rules, and what never goes on the page.
 ### Case study page layout
 
 There is no page that lists case studies. Each one is reached from inside its app
-(`/<slug>`), wears that app's colors from `src/pages/lab/home/apps.ts`,
+(`/<slug>`), wears that app's colors from `src/pages/home/apps.ts`,
 and its arrow leads back there. `/case-studies/<slug>` still works as a link of its
 own, because CVs use it; the bare `/case-studies` redirects to the homepage, and a study
 that does not exist yet (HomeSketch) redirects to its app. Coughylyzer
@@ -59,12 +59,9 @@ is a title that opens. Three decisions there are load-bearing:
 ### Routing
 
 `BrowserRouter` in `main.tsx`; routes declared in `App.tsx`. The homepage and the four
-app pages are **one route** (`/:app?`, `src/pages/lab/home/HomeLab.tsx`): `/lucid` is the
+app pages are **one route** (`/:app?`, `src/pages/home/Home.tsx`): `/lucid` is the
 homepage with Lucid open. Splitting them would remount the page and kill the animation
 where the icon grows into the app. Any other single-segment address is the not found page.
-
-The new site was built at `/lab/home?app=<slug>`, and those links still redirect. The code
-stayed in `src/pages/lab/home/`.
 
 There is no CV on the site on purpose: there is one per role and country, and each person
 gets theirs by email.
@@ -95,7 +92,7 @@ addresses share one picture, `public/share.jpg`.
 ### Assets
 
 The homepage and app pages load their pictures and films from
-`src/pages/lab/home/media/` by name, through `files.ts`. Every file in there is built
+`src/pages/home/media/` by name, through `files.ts`. Every file in there is built
 into the site, used or not, and names are often put together from parts
 (`devices/${name}-${on}-s.webp`), so search for the name and not the whole path.
 

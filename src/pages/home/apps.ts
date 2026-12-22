@@ -2,7 +2,7 @@
  * Content for the homepage and the page of each app.
  */
 
-import { APP_INTROS } from '../../../data/pages';
+import { APP_INTROS } from '../../data/pages';
 import { file } from './files';
 
 export type AppSlug = 'lucid' | 'homesketch' | 'cosmo-papers' | 'antenna';

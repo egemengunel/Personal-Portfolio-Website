@@ -4,12 +4,12 @@ import { HiArrowLeft } from 'react-icons/hi2';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/geist/wght.css';
-import '../lab/home/home.css';
+import '../home/home.css';
 import './case.css';
 import { getCaseStudy } from '../../data/caseStudiesData';
 import { HOME, studyPage } from '../../data/pages';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { APPS } from '../lab/home/apps';
+import { APPS } from '../home/apps';
 import { Chapters } from './Chapters';
 
 /** For a study that is not one of the apps on the homepage. */

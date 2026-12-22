@@ -45,7 +45,7 @@ Routes:
 | `/lucid`, `/homesketch`, `/cosmo-papers`, `/antenna` | The homepage with that app open |
 | `/case-studies/:slug` | A case study |
 
-`/case-studies` and the old `/lab/home` links redirect. Anything else is the not found page.
+`/case-studies` redirects to the homepage. Anything else is the not found page.
 
 ### Cloudflare Pages notes
 

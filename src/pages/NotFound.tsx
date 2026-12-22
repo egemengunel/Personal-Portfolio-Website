@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource-variable/geist/wght.css';
-import './lab/home/home.css';
+import './home/home.css';
 import { NAME } from '../data/pages';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 

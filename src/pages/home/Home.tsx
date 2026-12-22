@@ -5,8 +5,8 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/geist/wght.css';
 import './home.css';
-import { useDocumentMeta } from '../../../hooks/useDocumentMeta';
-import { APP_PAGES, HOME } from '../../../data/pages';
+import { useDocumentMeta } from '../../hooks/useDocumentMeta';
+import { APP_PAGES, HOME } from '../../data/pages';
 import { APPS, type AppSlug, type LabApp } from './apps';
 import { AppWorld, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
@@ -48,7 +48,7 @@ function retire({ visits, ready, next }: Worlds, stay: (visit: Visit) => boolean
  * The homepage: four app icons, tap one and it opens. An open app has its own address,
  * /lucid for example, but it is the same page, so the icon can grow into it.
  */
-export default function HomeLab({ app }: { app: LabApp | null }) {
+export default function Home({ app }: { app: LabApp | null }) {
   const navigate = useNavigate();
 
   const [worlds, setWorlds] = useState<Worlds>(() => {

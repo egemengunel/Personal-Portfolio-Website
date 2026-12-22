@@ -13,7 +13,7 @@ import {
   PiTree,
 } from 'react-icons/pi';
 import type { CaseStudyMedia } from '../../types/caseStudy';
-import { Curve } from '../lab/home/AntennaTiles';
+import { Curve } from '../home/AntennaTiles';
 
 /*
  * Antenna's tiles, drawn in code. Every measurement is in pixels of the design, where a
