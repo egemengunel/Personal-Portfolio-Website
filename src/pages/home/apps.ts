@@ -72,7 +72,7 @@ export const APPS: LabApp[] = [
     ],
     appStore: 'https://apps.apple.com/app/id6756826737',
     site: 'gethomesketch.app',
-    caseStudy: null,
+    caseStudy: '/case-studies/homesketch',
     world: {
       bg: 'radial-gradient(120% 90% at 70% 45%, #dd7446 0%, #c4532d 45%, #a03c20 100%)',
       base: '#c4532d',

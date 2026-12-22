@@ -60,6 +60,7 @@ export default function CaseStudyPage() {
   return (
     <div
       className="lh cs"
+      data-app={slug}
       data-dark={slug === 'cosmo-papers'}
       style={
         {

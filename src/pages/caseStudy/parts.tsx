@@ -53,7 +53,7 @@ export function Figure({ media }: { media: CaseStudyMedia }) {
           <img src={media.frame} alt="" />
         </div>
       ) : media.type === 'video' ? (
-        <video src={media.url} muted loop playsInline autoPlay />
+        <video src={media.url} poster={media.poster} muted loop playsInline autoPlay />
       ) : media.compareWith && media.compareLayout !== 'rows' ? (
         <Wipe media={media} />
       ) : media.compareWith ? (

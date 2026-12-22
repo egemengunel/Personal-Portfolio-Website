@@ -1,6 +1,8 @@
 /* The case study page. Scoped under .cs, on top of the homepage's own styles. */
 .cs { --paper: color-mix(in srgb, var(--base) 24%, #fff); --text: var(--on-world); --quiet: var(--on-world-soft); --edge: max(24px, 5vw, (100vw - 1280px) / 2); background: var(--paper); color: var(--text); }
 .cs[data-dark='true'] { --paper: #0a0c26; --base: #171c4a; }
+/* White text again, so HomeSketch goes darker under the opening too. */
+.cs[data-app='homesketch'] { --paper: #7a2c15; --base: #b04a27; }
 /* Titles here are read, not looked at: the smaller the serif, the looser its lines and letters. */
 .cs h1 { font: 400 clamp(36px, 3.9vw, 60px)/1.08 var(--serif); letter-spacing: -.018em; margin: 16px 0 18px; }
 .cs h2 { font: 400 clamp(26px, 2.3vw, 34px)/1.2 var(--serif); letter-spacing: -.008em; }
@@ -26,8 +28,11 @@
 .fig img:not([src*='duo-']), .essay-lead { border-radius: 24px; }
 /* These screens carry their own device frame. */
 .cs img:is([src*='/lucid/2026-12/'], [src*='/cosmo-papers/2026-12/'], [src*='/antenna/2026-12/']) { border-radius: 0; }
+.cs img[src*='/homesketch/2026-12/']:not([src*='/room-'], [src*='/kitchen-']) { border-radius: 0; }
 .fig { display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
 .fig > img, .fig > video { max-height: min(78svh, 740px); width: auto; }
+/* A film without a phone around it. */
+.fig > video { border-radius: 24px; }
 /* A recording inside the same phone as the screenshots. */
 .fig-phone { position: relative; height: min(78svh, 740px); aspect-ratio: 680 / 1401; }
 .fig-phone video { position: absolute; left: 3.8%; top: 1.6%; width: 92.4%; height: 96.9%; object-fit: cover; border-radius: 13.5% / 6.2%; }
@@ -37,6 +42,7 @@
 .fig-rows img { max-height: 44svh; width: auto; margin: 0 auto 8px; }
 /* Figures that share a row share a height. */
 .fig[data-span] > img { height: min(64svh, 600px); object-fit: contain; }
+.fig[data-span] > video { height: min(56svh, 520px); }
 .fig[data-span='third'] { max-width: 300px; }
 .wipe { display: grid; gap: 14px; justify-items: center; }
 .wipe-labels { display: flex; gap: 6px; padding: 4px; border-radius: 99px; background: #ffffff59; font-size: 15px; font-weight: 550; }
@@ -93,6 +99,8 @@
 .mix-hero .cs-summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 28px 36px; padding: clamp(36px, 6vh, 64px) 0 clamp(40px, 7vh, 72px); }
 .mix-hero .cs-summary p { font-size: 16px; line-height: 1.55; }
 .mix-hero .essay-lead { max-width: 30vw !important; object-position: right top; }
+/* A closed iPhone Duo is wider than an iPhone, so the width leads and nothing is cut off. */
+@media (min-width: 861px) { .mix-hero .essay-lead[src*='/homesketch/'] { width: 30vw; height: auto; } }
 .mix-strip { background: none; }
 .mix-all { display: flex; justify-content: flex-end; padding: 28px var(--edge) 8px; }
 .mix-all button { min-height: 44px; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
@@ -155,7 +163,7 @@
   .fig > img, .fig > video { max-height: 64svh; }
   .fig-phone { height: 64svh; }
   .wipe-frame img { height: min(62svh, 560px); }
-  .fig[data-span] > img { height: auto; }
+  .fig[data-span] > :is(img, video) { height: auto; }
   .fig[data-span] { width: 46%; }
   .cs-band { gap: 36px 5%; align-items: flex-start; }
   .chapters h2 button { gap: 16px; padding-block: 20px; }

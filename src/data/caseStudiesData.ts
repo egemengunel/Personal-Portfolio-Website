@@ -643,6 +643,211 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
+    slug: 'homesketch',
+    title: 'HomeSketch',
+    tagline: 'Redesigning a room is one AI request. The work was in everything around it.',
+    role: 'Design & iOS engineering',
+    icon: '/icons/homesketch-icon.png',
+    stack: ['Swift 6', 'SwiftUI', 'Liquid Glass', 'Metal', 'Core Data', 'Supabase'],
+    links: [
+      {
+        label: 'View on App Store',
+        href: 'https://apps.apple.com/app/id6756826737',
+      },
+    ],
+    gallery: [
+      { type: 'image', url: '/case-studies/homesketch/2026-12/create.webp' },
+      { type: 'image', url: '/case-studies/homesketch/2026-12/designing.webp' },
+      { type: 'image', url: '/case-studies/homesketch/2026-12/result.webp' },
+    ],
+    summary: {
+      problem:
+        'Version 1 used the same steps as the other AI room apps: photo, room, style, palette. It was easy to understand and easy to forget.',
+      approach:
+        'Take the form out. Your photo sits in the middle of one screen, and every style and color you pick fuses to its edge in Liquid Glass.',
+      outcome:
+        'v2.0 went live on 3 December 2026, with layouts for iPhone, iPad and iPhone Duo. I cannot tell you yet how people use it, because I shipped it without enough analytics. That is the first thing I would change.',
+    },
+    designSystem: {
+      heading: 'One accent, and the rest is Apple\u2019s',
+      note:
+        'Version 1 had a set of oranges and a gradient. Version 2 has one terracotta, a little lighter in dark mode so labels stay readable on glass, and a tint of it for things you have selected. Backgrounds, labels and text styles are the system\u2019s. The photos of your room and the styles you pick bring enough color on their own.',
+      palette: [
+        { name: 'Accent', value: '#D96A42' },
+        { name: 'Accent, dark mode', value: '#EB8560' },
+        { name: 'Selected', value: '#FAEDE8' },
+        { name: 'Selected, dark mode', value: '#5A443D' },
+      ],
+    },
+    sections: [
+      {
+        id: 'familiar',
+        heading: 'Familiar made it forgettable',
+        body: [
+          'HomeSketch was my second app on the App Store, in March 2026. Before I designed it, I looked at how the competitors in this market were doing and what kind of interfaces they had. Something established would beat something new. At least that was the idea I designed version 1 with. If my app felt like the others, people could switch to it without much friction.',
+          'So it had the flow most of these apps have. Add a photo and choose the room, choose a style, choose a color palette, with a progress bar on top. I will not argue against that flow. It works.',
+          'But somebody looking for an app like this tries a few of them in a row, and mine was one more with the same three steps. Being familiar is also what made it forgettable. I wanted version 2 to feel different from the moment you start creating, because creating is what people open the app for.',
+        ],
+        media: [
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/first-style.webp',
+            caption: 'Version 1. Step two of three, like everywhere else.',
+          },
+        ],
+      },
+      {
+        id: 'form',
+        heading: 'The questions were moving the screen for you',
+        body: [
+          'My first answer was a nicer form. One sheet, with questions that fold away as you answer them: how much should change, which room it is, then a look, then colors. I took this one all the way into the app.',
+          'Using it felt off. You tapped an answer, the question closed, the next one opened and the screen moved. If you made a mistake, you had to open that question again, and as soon as you fixed it, it closed and moved you along. Your selections were moving the interface, when you should be the one who starts that change. I think that goes against how an iPhone app should behave, so I dropped it, even though it was already built.',
+          'Then I tried to start without a form. In one version, style and color were a single choice. You swiped through finished looks, Soft Coastal for example, while your photo took on the mood of each one. The problem is that a mood on top of a photo is just a color filter. It does not show you a new room, and I was not going to have that in the app.',
+          'What stayed was the photo. Once your room was in the middle of the screen, the question became how a choice should attach to it.',
+        ],
+        media: [
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/try-fold.webp',
+            span: 'half',
+            caption: 'The folding questions. Built, and then dropped.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/try-looks.webp',
+            span: 'half',
+            caption: 'Looks to swipe. The preview could only ever be a tint.',
+          },
+        ],
+      },
+      {
+        id: 'glass',
+        heading: 'From a glowing background to a glass rim',
+        body: [
+          'I put the photo in a circle and let the choices sit around it. In the early versions every pick had its own glow, and the background filled up with color. It was too much, and it competed with the only colors that matter here, the ones you are choosing for your room.',
+          'So I took the color out of the background and kept it inside the elements. Palettes became single colors, shown as plain discs. The room question became a few small glass buttons that go away once you answer. That was calmer, but the picks were only sitting on the edge of the photo.',
+          'I wanted colors that melt and stick to your room. Liquid Glass already does that. It is a material from Apple that behaves like something gooey, and shapes that come close to each other join up. So the photo got a glass rim, and every pick is its own drop of glass. Tap a style and it flies out of the list and fuses to the rim. Pull it off, and the bridge between them stretches and snaps.',
+          'You can pick up to three styles and three colors. Every style becomes its own design, so you compare whole rooms instead of guessing which one to try first.',
+        ],
+        media: [
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/try-glow.webp',
+            span: 'third',
+            caption: 'Every choice with its own glow. Too colorful.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/try-plain.webp',
+            span: 'third',
+            caption: 'The glow is gone, and colors are single colors.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/try-glass.webp',
+            span: 'third',
+            caption: 'One piece of glass. This is the one I built.',
+          },
+        ],
+      },
+      {
+        id: 'metal',
+        heading: 'Apple\u2019s glass, and the part I needed Metal for',
+        body: [
+          'The rim is native SwiftUI. The photo and the picks share one GlassEffectContainer, and its spacing decides how close two shapes have to be before they join. At rest that is 16 points. While you drag a pick it goes up to 40, so the bridge holds on longer as you pull. Let go more than 70 points away and the pick flies back to its list.',
+          'When you tap Redesign, the picks melt into a ring made of their own colors, and glass cannot do that. Those are two Metal shaders. One flattens the picks onto the ring and smears them around it. The other blends their colors until they meet all the way round. The ring keeps moving until your designs arrive, and then the circle opens up into the first one. If you leave the app, the work carries on and a Live Activity shows how far it is.',
+          'I built this with Claude Code, connected to Xcode and Apple\u2019s documentation. That is how I work now. The screen was running in a day or two, and the rest of the week was polish in code. Without it, an effect like this might have taken me months. What is left for me is the part you see on this page: which version is right, what it should feel like, and when it is finished.',
+          'Using the real material has a price. Version 1 ran on iOS 18, and version 2 needs iOS 26. Keeping the older one would have meant imitating the glass and building the main screen twice, for a small part of my downloads that keeps shrinking. I decided that was fine.',
+        ],
+        media: [
+          {
+            type: 'video',
+            url: '/case-studies/homesketch/2026-12/pull.mp4',
+            poster: '/case-studies/homesketch/2026-12/pull.webp',
+            span: 'half',
+            caption: 'Apple\u2019s glass. A small pull springs back, a longer one snaps the bridge.',
+          },
+          {
+            type: 'video',
+            url: '/case-studies/homesketch/2026-12/redesign.mp4',
+            poster: '/case-studies/homesketch/2026-12/redesign.webp',
+            span: 'half',
+            caption: 'Metal takes over. The picks melt into a ring, and the ring opens into the new room.',
+          },
+        ],
+      },
+      {
+        id: 'renovation',
+        heading: 'A renovation, not a coat of paint',
+        body: [
+          'In version 1 the instructions for the AI were strict. Keep every piece of furniture where it is. Do not relocate, remove or add any. Only change materials and colors. The result was always recognizably your room, but it was your old couch in a new fabric. And if you sent a photo of an empty room, you got an empty room back.',
+          'That is not how people renovate. They want to see a new couch, a different wardrobe, another bed, a rug. So I split the prompt into two parts. The walls, the ceiling, the windows, the doors and the camera angle stay exactly where they are. Everything inside them can change, and an empty room gets furnished.',
+          'I tested it on eight photos, one of them a completely empty room. The camera stayed put and no window or door moved in any of them. The first kitchen did come back with a new ceiling and downlights in it, so the height and shape of the ceiling went on the list of things that have to stay.',
+        ],
+        media: [
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/kitchen-old-rules.webp',
+            compareWith: '/case-studies/homesketch/2026-12/kitchen-new-rules.webp',
+            compareLabels: ['Old rules', 'New rules'],
+            caption: 'The same kitchen photo, in the same style. The old rules stain the cabinets and keep the stove. The new ones replace the stove, the hood and the sink.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/room-before.webp',
+            compareWith: '/case-studies/homesketch/2026-12/room-after.webp',
+            compareLabels: ['Before', 'After'],
+            caption: 'An empty bedroom, which version 1 would have left empty.',
+          },
+        ],
+      },
+      {
+        id: 'screens',
+        heading: 'One sheet, from a closed iPhone Duo to an iPad',
+        body: [
+          'A big part of version 2 was making it a proper app on iPad and iPhone Duo. The Create screen is a photo with a list of choices under it, and that is a tall layout. On a wide screen you would get a small circle in the middle and a lot of nothing next to it.',
+          'So the sheet is much bigger on iPad, and when it is wider than it is tall it becomes two columns. Your room is on the left, and the styles, the colors and the Redesign button are on the right. You can see the picks fly from one side to the other. Makeovers goes from one card at a time to a grid.',
+          'When you open a saved design on an unfolded Duo, the two columns split at the fold, with the buttons on one half and the rooms on the other. That uses ArrangementView, so nothing important ends up on the hinge.',
+          'The tab bar was the part I got wrong first. On iPhone I have my own, because I wanted a Create button in the accent color beside the tabs. I tried a vertical version of it for the Duo, and it fought with the system\u2019s own bar and broke when you folded the phone. The Duo is a brand new kind of phone, and nobody knows yet how it will change. So there, and on iPad, HomeSketch uses Apple\u2019s tab bar. It does mean the bar is different depending on the device you are holding. I think that is a good compromise.',
+        ],
+        media: [
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/duo-open-saved.webp',
+            caption: 'A saved design on the open iPhone Duo. The buttons on one half, the rooms on the other.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/ipad-create.webp',
+            caption: 'Create on iPad. The photo and the choices sit side by side.',
+          },
+          {
+            type: 'image',
+            url: '/case-studies/homesketch/2026-12/duo-open-makeovers.webp',
+            caption: 'Makeovers on the open Duo, with Apple\u2019s tab bar on the side.',
+          },
+        ],
+      },
+      {
+        id: 'onboarding',
+        heading: 'I took the first design out of onboarding',
+        body: [
+          'In July I made people create their first design inside the onboarding. The idea was that you would see what the app can do before anything else. I did not have proper analytics for it, so I looked at what I had in the database. From what I could see there, it did not help in any substantial way, and in November I took it out.',
+          'Creating a design is the main thing you can do in HomeSketch. Locking somebody into it before they have looked around does not feel welcoming, and people know by now that a flow like that ends in a paywall. There is still a paywall at the end of mine. But you are not asked for a photo of your home before you get there.',
+          'Now you pick the looks you like, and they melt together and turn into a finished living room. It is the same animation as in the app, with a room I prepared. After that you are in the app, and you can start from one of the makeovers or from your own room.',
+        ],
+      },
+      {
+        id: 'change',
+        heading: 'What I would change',
+        body: [
+          'I redesigned the most important screen in the app and did not add the analytics to tell me how it is doing. I do not know which styles and colors people pick, how many they combine, how long they are willing to wait, or if they leave the app while a design is being made. Today I look at the database and estimate.',
+          'That matters because this whole version rests on one opinion, that a screen you remember beats a flow you already know. The step I skipped was writing down what I wanted to learn before I started building. Those four questions are what I would add next.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'cosmo-papers',
     title: 'Cosmo Papers',
     tagline: 'My first shipped app, rebuilt twice because of an API I could not count on.',

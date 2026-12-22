@@ -63,8 +63,8 @@ to contain, the voice rules, and what never goes on the page.
 There is no page that lists case studies. Each one is reached from inside its app
 (`/<slug>`), wears that app's colors from `src/pages/home/apps.ts`,
 and its arrow leads back there. `/case-studies/<slug>` still works as a link of its
-own, because CVs use it; the bare `/case-studies` redirects to the homepage, and a study
-that does not exist yet (HomeSketch) redirects to its app. Coughylyzer
+own, because CVs use it; the bare `/case-studies` redirects to the homepage, and an app
+without a study would redirect to its app page. Coughylyzer
 is not one of the four apps, so it is linked from its line in Experience.
 
 The page is `src/pages/caseStudy/`. The first screen is the whole story for someone
