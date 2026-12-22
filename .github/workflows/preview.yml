@@ -1,0 +1,46 @@
+# Puts every push to a feature branch on preview.egemengunel.com. The domain follows the
+# `preview` branch, which Cloudflare builds like any other. The last push wins.
+name: Preview
+
+on:
+  push:
+    branches: ['feature/**', 'feat/**']
+
+# A newer push replaces one that is still on its way.
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  checks: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Move the preview branch here
+        run: git push --force origin HEAD:refs/heads/preview
+
+      # Without the secret, the preview still deploys; only the cache is left alone.
+      - name: Wait for Cloudflare, then clear the preview cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+        run: |
+          [ -n "$PURGE_TOKEN" ] || { echo "No CLOUDFLARE_PURGE_TOKEN, skipping."; exit 0; }
+          for i in $(seq 1 60); do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              --jq '.check_runs[] | select(.name == "Cloudflare Pages" and .conclusion == "success") | .output.summary' \
+              | grep -q '//preview\.personal-portfolio-website' && break
+            [ "$i" = 60 ] && { echo "Cloudflare did not finish in time."; exit 1; }
+            sleep 10
+          done
+          sleep 60
+          curl -sS --fail -X POST "https://api.cloudflare.com/client/v4/zones/c48ed50fe5652d78f33f609e5297a85a/purge_cache" \
+            -H "Authorization: Bearer $PURGE_TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["preview.egemengunel.com"]}'

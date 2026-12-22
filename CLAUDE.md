@@ -16,6 +16,29 @@ There is **no test runner and no linter** in this project. `npm run build` is th
 only verification gate — it runs `tsc` before Vite, so a type error fails the
 build. Run it after any change.
 
+## Deploying
+
+Pushing to GitHub is the deploy. Cloudflare Pages builds every branch.
+
+| Push to | Shows up on |
+|---|---|
+| `feat/…` or `feature/…` | preview.egemengunel.com, and the branch's own `pages.dev` address |
+| `prod` | egemengunel.com, the live site |
+| any other branch | its own `pages.dev` address |
+
+The preview is automatic: `.github/workflows/preview.yml` force-pushes a feature
+branch to `preview`, the branch preview.egemengunel.com points to. The last push
+wins, so never commit to `preview` itself. A branch needs the workflow file in it,
+so cut new branches from an up-to-date `master`.
+
+The workflow clears the preview cache only when the repository has a
+`CLOUDFLARE_PURGE_TOKEN` secret. Without it, and after every push to `prod`, clear
+it by hand once the deploy is done (see below), with the host that changed:
+
+```bash
+cf cache purge -z egemengunel.com --body '{"hosts":["preview.egemengunel.com"]}' --force
+```
+
 ## Architecture
 
 A React 18 + TypeScript + Vite SPA, deployed as static files to Cloudflare Pages.
