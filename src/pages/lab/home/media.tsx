@@ -12,10 +12,8 @@ export const Settled = createContext(true);
  * A silent loop. The browser takes the first version it can play: AV1, or H.264
  * at twice the size, each with a smaller one for phones. Nothing loads until the
  * film is close to the screen, and it stops when it leaves.
- *
- * `tall` films are arranged differently for phones, so those have a poster of their own.
  */
-export function Film({ name, className = 'film', tall = false }: { name: string; className?: string; tall?: boolean }) {
+export function Film({ name, className = 'film' }: { name: string; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
   const settled = useContext(Settled);
@@ -38,7 +36,7 @@ export function Film({ name, className = 'film', tall = false }: { name: string;
     };
   }, [reduced, settled]);
 
-  const poster = file(`film/${name}${tall && window.matchMedia(SMALL).matches ? '-s' : ''}.webp`);
+  const poster = file(`film/${name}.webp`);
 
   return (
     // The poster is the background too: Safari drops the first before the film has a frame to show.

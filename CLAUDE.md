@@ -18,31 +18,17 @@ build. Run it after any change.
 
 ## Architecture
 
-A React 18 + TypeScript + Vite SPA, styled with Tailwind, deployed as static
-files to Cloudflare Pages. No backend, no data fetching — every piece of content
-is a typed literal in `src/data/`.
+A React 18 + TypeScript + Vite SPA, deployed as static files to Cloudflare Pages.
+No backend, no data fetching. The styles are plain CSS (`home.css`, `case.css`);
+Tailwind is only there for its reset in `src/index.css`.
 
-### Two parallel content models
+### Where the content lives
 
-This is the single most important thing to understand before editing content.
-
-**`src/types/project.ts` → `Project`** backs *both* `projectsData.ts` and
-`workExperienceData.ts`. They are the same shape and render through the same
-`Card` → `DetailModal` pair; the only difference is which array a given entry
-lives in and which section heading renders above it. Moving an item between
-"Projects" and "Work Experience" is a pure data move, no component changes.
-`DetailModal` is a modal, so **nothing in either array has its own URL.**
-
-**`src/types/caseStudy.ts` → `CaseStudy`** backs `caseStudiesData.ts` and is a
-richer, long-form model (`sections`, `summary`, `metrics`, before/after media via
-`compareWith`). These *do* get their own routes. A `status` field drives the UI:
-
-- `writing` — card links through; the detail page renders a "still being written" state when `sections` is empty
-- `planned` — card renders dashed, dimmed, and is deliberately **not** a link
-- `published` — no status pill
-
-Case studies are intentionally a separate model from `Project`, not an extension
-of it. Do not merge them.
+- Homepage and app pages: `src/pages/lab/home/apps.ts` (facts, colors, experience)
+  and `AppPage.tsx` (the chapters of each app).
+- Case studies: `src/data/caseStudiesData.ts`, typed by `CaseStudy` in
+  `src/types/caseStudy.ts`.
+- Titles, descriptions and the app intros: `src/data/pages.ts`.
 
 Before writing or editing the copy of any case study, read
 `docs/writing-a-case-study.md`. It covers the order of work (source material,
@@ -80,9 +66,6 @@ where the icon grows into the app. Any other single-segment address is the not f
 The new site was built at `/lab/home?app=<slug>`, and those links still redirect. The code
 stayed in `src/pages/lab/home/`.
 
-`Home.tsx`, `RootLayout`, `SiteHeader`, `Footer`, `Card`, `DetailModal` and the two
-`Project` arrays are the old homepage. No route uses them anymore.
-
 There is no CV on the site on purpose: there is one per role and country, and each person
 gets theirs by email.
 
@@ -111,8 +94,12 @@ addresses share one picture, `public/share.jpg`.
 
 ### Assets
 
-App icons live in `public/icons/` at 256x256 — all of them, including for apps
-that only appear as case studies. Case study imagery (screens, before/after
+The homepage and app pages load their pictures and films from
+`src/pages/lab/home/media/` by name, through `files.ts`. Every file in there is built
+into the site, used or not, and names are often put together from parts
+(`devices/${name}-${on}-s.webp`), so search for the name and not the whole path.
+
+App icons for case studies live in `public/icons/` at 256x256. Case study imagery (screens, before/after
 pairs) goes in `public/case-studies/<slug>/<YYYY-MM>/`, dated because
 in-progress apps keep changing.
 

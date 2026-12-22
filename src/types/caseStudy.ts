@@ -1,5 +1,3 @@
-export type CaseStudyStatus = 'published' | 'writing' | 'planned';
-
 export interface CaseStudyMedia {
   type: 'image' | 'video';
   url: string;
@@ -21,20 +19,6 @@ export interface CaseStudyMedia {
    * their own.
    */
   span?: 'half' | 'third';
-  /**
-   * A CSS color, sampled from the app itself, painted as a soft gradient behind
-   * the figure. Glass components exported on their own lose the thing that
-   * makes them glass, because there is nothing left for them to refract. Kept
-   * as a value rather than a class so the data stays free of class names.
-   */
-  surfaceTint?: string;
-  /**
-   * The export already carries its own silhouette, so no corner radius is
-   * applied over it. The iPhone Duo's displays are the case this exists for:
-   * they are not a rounded rectangle, and rounding all four corners cuts the
-   * shape rather than following it.
-   */
-  ownShape?: boolean;
   /** For a video: an empty device frame laid over it, and the still shown until it plays. */
   frame?: string;
   poster?: string;
@@ -77,22 +61,17 @@ export interface CaseStudyDesignSystem {
 export interface CaseStudy {
   slug: string;
   title: string;
-  /** One line, concrete. Appears on the card and under the title. */
+  /** One line, concrete. The page heading and the description in link previews. */
   tagline: string;
   role: string;
-  timeframe: string;
-  status: CaseStudyStatus;
   /** App icon — reuses the existing /icons assets where one exists. */
   icon?: string;
-  /** Wide image for social cards. */
-  cover?: string;
   /**
    * Screens shown before any prose. Sized by height rather than width, so
    * single-panel and two-panel App Store sheets sit on the same baseline.
    */
   gallery?: CaseStudyMedia[];
   designSystem?: CaseStudyDesignSystem;
-  platforms: string[];
   stack: string[];
   links?: { label: string; href: string }[];
   /** The three-sentence version, for readers who skim and leave. */

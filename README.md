@@ -1,46 +1,23 @@
 # Personal Portfolio Website
 
-A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Visit the live site at [egemengunel.com](https://egemengunel.com)
-
-## 🚀 Features
-
-- Responsive design for all devices
-- Project showcase with modal views
-- Interactive technology stack display
-- Social media links
-- Smooth animations with Framer Motion
+The portfolio of Egemen Günel: a homepage, a page for each app and their case studies.
+Visit the live site at [egemengunel.com](https://egemengunel.com).
 
 ## 🛠 Tech Stack
 
 - React 18
 - TypeScript
-- Tailwind CSS
-- Framer Motion
 - Vite
+- Plain CSS, with Tailwind's reset
+- Framer Motion
 
-## 🔧 Configuration Files
+## 🔧 Running it
 
-- `tsconfig.json` - TypeScript configuration
-- `vite.config.ts` - Vite build and dev server settings
-- `tailwind.config.js` - Tailwind CSS customization
-- `postcss.config.js` - PostCSS plugins configuration
-
-## 📱 Responsive Design
-
-- Mobile-first approach
-- Breakpoints:
-  - Mobile: 320px - 480px
-  - Tablet: 481px - 768px
-  - Laptop: 769px - 1024px
-  - Desktop: 1025px and above
-
-## 🎨 Color Scheme
-
-- Primary: Blue gradient
-- Background (Light): `#FFFFFF`
-- Background (Dark): `#1A1A1A`
-- Text (Light): `#1F2937`
-- Text (Dark): `#F3F4F6`
+```bash
+npm ci
+npm run dev      # dev server on :5173
+npm run build    # typecheck and build into dist/
+```
 
 ## 👤 Author
 
@@ -64,9 +41,11 @@ Routes:
 
 | Path | Page |
 |---|---|
-| `/` | Home — intro, work experience, projects |
-| `/case-studies` | Case study index |
-| `/case-studies/:slug` | Individual case study |
+| `/` | Homepage |
+| `/lucid`, `/homesketch`, `/cosmo-papers`, `/antenna` | The homepage with that app open |
+| `/case-studies/:slug` | A case study |
+
+`/case-studies` and the old `/lab/home` links redirect. Anything else is the not found page.
 
 ### Cloudflare Pages notes
 
@@ -77,17 +56,15 @@ Routes:
 - `public/_headers` caches the fingerprinted `/assets/*` bundle forever and
   forces revalidation of `index.html`.
 
-### Known limitation — social share cards
+### Link previews
 
-`useDocumentMeta` updates the title, description, and Open Graph tags on route
-change, which fixes the browser tab and anything that reads the live DOM. Social
-crawlers (Slack, LinkedIn, X) do **not** run JavaScript, so every route currently
-shares the tags baked into `index.html`. Per-case-study share cards require
-prerendering the routes to static HTML at build time.
+Social crawlers do not run JavaScript, so the build writes one HTML file per address
+(`dist/lucid.html`, `dist/case-studies/lucid.html`) with its own title and description.
+See `vite.config.ts` and `src/data/pages.ts`.
 
 ### Exporting design assets from Sketch
 
-App icons live in `public/icons/` at 256x256. Case study imagery (screens,
+App icons for case studies live in `public/icons/` at 256x256. Case study imagery (screens,
 before/after pairs) goes in `public/case-studies/<slug>/<YYYY-MM>/` — dated,
 because in-progress apps keep changing. Assets are exported from the Sketch
 source files via the Sketch MCP server (`sketch.export`).

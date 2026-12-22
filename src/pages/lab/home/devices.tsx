@@ -1,19 +1,17 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useRef, type PointerEvent } from 'react';
 import { file } from './files';
 
 /**
  * The apps as they run, in Apple's own bezels. The pictures are captures from each
  * device, baked into the bezel and cut to its outline.
  */
-export type Screen = 'iphone' | 'duo-closed' | 'duo-open' | 'ipad' | 'ipad-tall';
+type Screen = 'iphone' | 'duo-closed' | 'duo-open' | 'ipad';
 
-const SIZES: Record<Screen, { small: number; big: number; sizes: string; label: string }> = {
-  iphone: { small: 400, big: 680, sizes: '(max-width: 820px) 70vw, 340px', label: 'iPhone' },
-  'duo-closed': { small: 460, big: 860, sizes: '(max-width: 820px) 40vw, 340px', label: 'iPhone Duo, closed' },
-  'duo-open': { small: 840, big: 1600, sizes: '(max-width: 820px) 90vw, 700px', label: 'iPhone Duo, open' },
-  ipad: { small: 860, big: 1700, sizes: '(max-width: 820px) 90vw, 800px', label: 'iPad' },
-  'ipad-tall': { small: 620, big: 1100, sizes: '(max-width: 820px) 90vw, 560px', label: 'iPad' },
+const SIZES: Record<Screen, { small: number; big: number; sizes: string }> = {
+  iphone: { small: 400, big: 680, sizes: '(max-width: 820px) 70vw, 340px' },
+  'duo-closed': { small: 460, big: 860, sizes: '(max-width: 820px) 40vw, 340px' },
+  'duo-open': { small: 840, big: 1600, sizes: '(max-width: 820px) 90vw, 700px' },
+  ipad: { small: 860, big: 1700, sizes: '(max-width: 820px) 90vw, 800px' },
 };
 
 export function Device({ name, on = 'iphone', alt, className = '' }: { name: string; on?: Screen; alt: string; className?: string }) {
@@ -29,81 +27,6 @@ export function Device({ name, on = 'iphone', alt, className = '' }: { name: str
       loading="lazy"
       draggable={false}
     />
-  );
-}
-
-/** One app on everything it runs on, with every device at the same scale. */
-export function Devices({ screens }: { screens: { on: Screen; name: string; alt: string }[] }) {
-  return (
-    <div className={`devices ${screens.some((s) => s.on === 'ipad-tall') ? 'devices-tall' : ''}`}>
-      {screens.map((screen) => (
-        <figure key={screen.on} className={`on-${screen.on}`}>
-          <Device {...screen} />
-          <figcaption>{SIZES[screen.on].label}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
-}
-
-const ALL: Screen[] = ['ipad', 'iphone', 'duo-closed', 'duo-open'];
-
-/** The same, with moments to choose from. They take turns until someone chooses. */
-export function DeviceTour({ moments }: { moments: { name: string; label: string; alt: string }[] }) {
-  const reduced = useReducedMotion();
-  const box = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState(0);
-  const [chosen, setChosen] = useState(false);
-
-  useEffect(() => {
-    if (reduced || chosen) return;
-    let timer = 0;
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        clearInterval(timer);
-        if (entry.isIntersecting) timer = window.setInterval(() => setNow((n) => (n + 1) % moments.length), 4200);
-      },
-      { threshold: 0.35 }
-    );
-    if (box.current) watch.observe(box.current);
-    return () => {
-      watch.disconnect();
-      clearInterval(timer);
-    };
-  }, [reduced, chosen, moments.length]);
-
-  return (
-    <div ref={box}>
-      <div className="moments" role="group" aria-label="Screen shown">
-        {moments.map((moment, i) => (
-          <button
-            key={moment.name}
-            type="button"
-            aria-pressed={i === now}
-            onClick={() => {
-              setNow(i);
-              setChosen(true);
-            }}
-          >
-            {moment.label}
-          </button>
-        ))}
-      </div>
-      <div className="devices">
-        {ALL.map((on) => (
-          <figure key={on} className={`on-${on}`}>
-            <div className="device-turn">
-              {moments.map((moment, i) => (
-                <div key={moment.name} aria-hidden={i !== now} data-now={i === now}>
-                  <Device name={moment.name} on={on} alt={moment.alt} />
-                </div>
-              ))}
-            </div>
-            <figcaption>{SIZES[on].label}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
   );
 }
 

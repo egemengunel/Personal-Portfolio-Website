@@ -1,21 +1,11 @@
 import type { CaseStudy } from '../types/caseStudy';
 
-/**
- * Case studies are ordered deliberately. The index renders them in this order,
- * strongest first. `status` drives how the card behaves:
- *   published: written, linked, indexable
- *   writing:   linked, but the page says it is still being written
- *   planned:   listed as a quiet tile, not linked
- */
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'antenna',
     title: 'Antenna',
     tagline: 'Telling someone a spider might be venomous when the model is only half sure.',
     role: 'Design & iOS engineering',
-    timeframe: 'Jul to Dec 2026',
-    status: 'published',
-    platforms: ['iOS', 'iPadOS'],
     icon: '/icons/antenna-icon.png',
     stack: ['Swift 6', 'SwiftUI', 'Core ML', 'Vision', 'SwiftData', 'Supabase'],
     links: [
@@ -204,40 +194,34 @@ export const caseStudies: CaseStudy[] = [
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-active-species.webp',
-            surfaceTint: '#DBEFE6',
             caption: 'The tile the screen opens on. A count, a word for it, and the one line that matters: 13 of them can sting or bite.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-peak-activity.webp',
-            surfaceTint: '#DBEFE6',
             span: 'half',
             caption: 'When they are out today. The dotted line is the rest of the day, with the weather.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-humidity.webp',
-            surfaceTint: '#DBEFE6',
             span: 'half',
             caption: 'Humidity, and what it means rather than what it is.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-12/widget-your-finds.webp',
-            surfaceTint: '#DBEFE6',
             caption: 'The only bugs on the screen are the ones you photographed yourself.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-gauge.webp',
-            surfaceTint: '#DBEFE6',
             span: 'half',
             caption: 'This season against a normal one.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-sting-risk.webp',
-            surfaceTint: '#DBEFE6',
             span: 'half',
             caption: 'Sting risk, and the one instruction that follows from it.',
           },
@@ -273,21 +257,18 @@ export const caseStudies: CaseStudy[] = [
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-humidity.webp',
             span: 'half',
-            surfaceTint: '#DBEFE6',
             caption: 'A condition.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-framing.webp',
             span: 'half',
-            surfaceTint: '#DBEFE6',
             caption: 'An instruction.',
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-09/widget-what-to-do.webp',
             span: 'half',
-            surfaceTint: '#DBEFE6',
             caption: 'An answer.',
           },
         ],
@@ -342,19 +323,16 @@ export const caseStudies: CaseStudy[] = [
           {
             type: 'image',
             url: '/case-studies/antenna/2026-12/duo-home-closed.webp',
-            ownShape: true,
             caption: "Closed, you get Home. The buttons stand in a column under the camera.",
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-12/duo-home.webp',
-            ownShape: true,
             caption: "Open, Home moves over and Bugs Out Today opens beside it.",
           },
           {
             type: 'image',
             url: '/case-studies/antenna/2026-12/duo-result.webp',
-            ownShape: true,
             caption: "A result, open. The photo and the answer get a half each.",
           },
         ],
@@ -373,10 +351,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Lucid',
     tagline: 'A study app that had to feel playful without becoming a toy.',
     role: 'Design & iOS engineering',
-    timeframe: 'Jan 2026 to present',
-    status: 'published',
     icon: '/icons/lucid-icon.png',
-    platforms: ['iOS'],
     stack: ['Swift 6', 'SwiftUI', 'Supabase', 'MVVM + @Observable'],
     links: [
       {
@@ -672,11 +647,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Cosmo Papers',
     tagline: 'My first shipped app, rebuilt twice because of an API I could not count on.',
     role: 'Design & iOS engineering',
-    timeframe: 'Mar 2025 to Nov 2026',
-    status: 'published',
     icon: '/icons/cosmo-papers-icon.png',
-    cover: '/projects/cosmo-papers/cosmo1.webp',
-    platforms: ['iOS'],
     stack: ['Swift', 'SwiftUI', 'Supabase', 'Python', 'NaturalLanguage', 'Metal', 'Nuke', 'RevenueCat', 'Superwall'],
     links: [{ label: 'View on App Store', href: 'https://cosmopapers.app' }],
     gallery: [
@@ -854,11 +825,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Coughylyzer',
     tagline: "A cough classifier that is only 66% accurate, and an interface I designed before I knew that.",
     role: 'Design & iOS engineering, bachelor thesis',
-    timeframe: 'Oct 2025 to Feb 2026',
-    status: 'published',
     icon: '/icons/coughylyzer-icon.png',
-    cover: '/projects/coughylyzer/coughylyzer1.webp',
-    platforms: ['iOS'],
     stack: ['Swift', 'SwiftUI', 'Core ML', 'AVFoundation', 'Liquid Glass'],
     links: [{ label: 'View on GitHub', href: 'https://github.com/egemengunel/Coughylyzer' }],
     gallery: [
