@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { EXPERIENCE, type AppSlug } from './apps';
+import { EXPERIENCE } from '../../data/experience';
+import type { AppSlug } from './apps';
 
 const EMAIL = 'mailto:egemengunel@gmail.com';
 

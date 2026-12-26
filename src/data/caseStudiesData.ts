@@ -854,7 +854,7 @@ export const caseStudies: CaseStudy[] = [
     role: 'Design & iOS engineering',
     icon: '/icons/cosmo-papers-icon.png',
     stack: ['Swift', 'SwiftUI', 'Supabase', 'Python', 'NaturalLanguage', 'Metal', 'Nuke', 'RevenueCat', 'Superwall'],
-    links: [{ label: 'View on App Store', href: 'https://cosmopapers.app' }],
+    links: [{ label: 'View on App Store', href: 'https://apps.apple.com/app/id6746357481' }],
     gallery: [
       { type: 'image', url: '/case-studies/cosmo-papers/2026-12/browse.webp' },
       { type: 'image', url: '/case-studies/cosmo-papers/2026-12/detail.webp' },

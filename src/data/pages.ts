@@ -33,19 +33,30 @@ export interface Page {
   path: string;
   title: string;
   description: string;
+  /** What the picture in a link preview shows. Made by scripts/share-cards.mjs. */
+  imageAlt: string;
 }
+
+/** The picture in link previews: /lucid has /share/lucid.jpg, a case study /share/lucid-case-study.jpg. */
+export const shareImage = (path: string) => {
+  if (path === '/') return '/share.jpg';
+  const slug = path.split('/').pop();
+  return `/share/${slug}${path.startsWith('/case-studies/') ? '-case-study' : ''}.jpg`;
+};
 
 export const HOME: Page = {
   path: '/',
   title: `${NAME} · Product and design engineer`,
   description:
     'I design iOS apps and then build them, from first sketch to App Store. Lucid, HomeSketch, Cosmo Papers and Antenna.',
+  imageAlt: 'The icons of Lucid, HomeSketch, Cosmo Papers and Antenna above the name Egemen Günel',
 };
 
 export const APP_PAGES: Page[] = (Object.keys(APP_INTROS) as (keyof typeof APP_INTROS)[]).map((slug) => ({
   path: `/${slug}`,
   title: `${APP_NAMES[slug]} · ${NAME}`,
   description: APP_INTROS[slug],
+  imageAlt: `The ${APP_NAMES[slug]} icon and name beside a screen of the app`,
 }));
 
 /** Takes the study instead of importing them all, so the homepage does not download their text. */
@@ -53,4 +64,5 @@ export const studyPage = (study: CaseStudy): Page => ({
   path: `/case-studies/${study.slug}`,
   title: `${study.title} case study · ${NAME}`,
   description: study.tagline,
+  imageAlt: `${study.title} case study. ${study.tagline}`,
 });

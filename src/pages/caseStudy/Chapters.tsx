@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HiPlus } from 'react-icons/hi2';
 import { isTile, TileGrid } from './tiles';
+import { altOf } from '../../data/imageAlts';
 import { Closing, Figure, leadImage, Opening, Summary, type LayoutProps } from './parts';
 
 /**
@@ -21,12 +22,13 @@ export function Chapters({ study, icon }: LayoutProps) {
           <Opening study={study} icon={icon} />
           <Summary study={study} />
         </div>
-        {lead && <img className="essay-lead" src={lead} alt="" />}
+        {lead && <img className="essay-lead" src={lead} alt={altOf(lead)} />}
       </section>
 
+      {/* The opening already shows the first screen. */}
       {study.gallery && (
-        <div className="cs-band cs-strip mix-strip">
-          {study.gallery.map((media) => (
+        <div className="cs-band cs-strip mix-strip" role="group" tabIndex={0} aria-label={`More screens of ${study.title}`}>
+          {study.gallery.slice(1).map((media) => (
             <Figure key={media.url} media={media} />
           ))}
         </div>
@@ -51,7 +53,8 @@ export function Chapters({ study, icon }: LayoutProps) {
                   onClick={() => setOpen(isOpen ? open.filter((id) => id !== section.id) : [...open, section.id])}
                 >
                   <span>{section.heading}</span>
-                  {media[0] && <img src={media[0].poster ?? media[0].compareWith ?? media[0].url} alt="" loading="lazy" />}
+                  {/* The pictures behind Antenna's tiles are old. The tiles themselves are drawn in code. */}
+                  {media[0] && !isTile(media[0]) && <img src={media[0].poster ?? media[0].compareWith ?? media[0].url} alt="" loading="lazy" />}
                   <HiPlus />
                 </button>
               </h2>

@@ -8,7 +8,7 @@ const set = (selector: string, attribute: string, value: string) =>
  * Keeps the tab title and the tags in index.html in step with the page as the visitor
  * moves around. Link previews do not come from here: the build bakes those into the HTML.
  */
-export function useDocumentMeta({ title, description, path }: Page) {
+export function useDocumentMeta({ title, description, path }: Omit<Page, 'imageAlt'>) {
   useEffect(() => {
     const url = `${SITE_URL}${path}`;
     document.title = title;

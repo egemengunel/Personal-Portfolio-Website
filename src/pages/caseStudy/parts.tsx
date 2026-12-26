@@ -1,11 +1,46 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { HiChevronUpDown } from 'react-icons/hi2';
+import { altOf } from '../../data/imageAlts';
 import { isTile, Tile } from './tiles';
 import type { CaseStudy, CaseStudyMedia } from '../../types/caseStudy';
 
 export interface LayoutProps {
   study: CaseStudy;
   icon?: string;
+}
+
+/**
+ * A silent recording. It loads and plays only while it is on screen, so one in a closed
+ * chapter costs nothing. With Reduce Motion on it waits, with controls to play it.
+ */
+function Clip({ media }: { media: CaseStudyMedia }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const el = video.current;
+    if (!el || reduced) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      // Play can be refused, in battery saver for one. The poster stays up then.
+      if (entry.intersectionRatio > 0) el.play().catch(() => {});
+      else el.pause();
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [reduced]);
+  return (
+    <video
+      ref={video}
+      src={media.url}
+      poster={media.poster}
+      aria-label={altOf(media.url)}
+      controls={!!reduced}
+      preload="none"
+      muted
+      loop
+      playsInline
+    />
+  );
 }
 
 /** Two versions of one screen in the same place. Drag across to go from one to the other. */
@@ -19,8 +54,8 @@ function Wipe({ media }: { media: CaseStudyMedia }) {
         <span data-on={cut <= 50}>{after}</span>
       </div>
       <div className="wipe-frame">
-        <img className="wipe-after" src={media.compareWith} alt={after} loading="lazy" draggable={false} />
-        <img className="wipe-before" src={media.url} alt={before} loading="lazy" draggable={false} />
+        <img className="wipe-after" src={media.compareWith} alt={`${after}: ${altOf(media.compareWith)}`} loading="lazy" draggable={false} />
+        <img className="wipe-before" src={media.url} alt={`${before}: ${altOf(media.url)}`} loading="lazy" draggable={false} />
         <span className="wipe-line">
           <HiChevronUpDown />
         </span>
@@ -49,11 +84,11 @@ export function Figure({ media }: { media: CaseStudyMedia }) {
         </div>
       ) : media.type === 'video' && media.frame ? (
         <div className="fig-phone">
-          <video src={media.url} poster={media.poster} muted loop playsInline autoPlay />
+          <Clip media={media} />
           <img src={media.frame} alt="" />
         </div>
       ) : media.type === 'video' ? (
-        <video src={media.url} poster={media.poster} muted loop playsInline autoPlay />
+        <Clip media={media} />
       ) : media.compareWith && media.compareLayout !== 'rows' ? (
         <Wipe media={media} />
       ) : media.compareWith ? (
@@ -63,13 +98,13 @@ export function Figure({ media }: { media: CaseStudyMedia }) {
             [media.compareWith, b],
           ].map(([url, label]) => (
             <div key={url}>
-              <img src={url} alt={label ?? ''} loading="lazy" />
+              <img src={url} alt={altOf(url)} loading="lazy" />
               <span>{label}</span>
             </div>
           ))}
         </div>
       ) : (
-        <img src={media.url} alt="" loading="lazy" />
+        <img src={media.url} alt={altOf(media.url)} loading="lazy" />
       )}
       {media.caption && <figcaption>{media.caption}</figcaption>}
     </figure>

@@ -168,7 +168,7 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           The first two were still forms, just nicer ones. Putting the photo in the middle changed that, and the rest was
           finding out how a choice should attach to it.
         </p>
-        <div className="chapter-media strip explorations" tabIndex={0} aria-label="Eight versions of the same screen">
+        <div className="chapter-media strip explorations" role="group" tabIndex={0} aria-label="Eight versions of the same screen">
           {EXPLORATIONS.map(([name, title, text]) => (
             <figure key={name}>
               <Device name={`hs-draw-${name}`} alt={title} />
@@ -224,7 +224,7 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
           These are four of the makeovers the app opens on. Drag across one to compare. Any of them can be the starting
           point for your own room.
         </p>
-        <div className="chapter-media strip" tabIndex={0} aria-label="Makeovers">
+        <div className="chapter-media strip" role="group" tabIndex={0} aria-label="Makeovers">
           <Makeover room="kitchen" title="Terracotta Kitchen" text="Clay cabinets and warm tile floors" />
           <Makeover room="garden" title="Tropical Garden" text="Torch-lit paths and lush planting" />
           <Makeover room="empty" title="Cozy Bedroom" text="An empty room, styled and lived in" />
@@ -251,7 +251,7 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
               Version 1 loaded everything live, with no fallback. When the API went down, and it went down often, the app showed nothing at all. It was my only app on the App Store, and I was sending it to companies as proof that I could build for iOS. It was just broken, and there was nothing I could do about it from my side.
             </p>
             <p className="chapter-text">
-              I didn’t cut it in one go. Looking at my commit history now, it reads as an eight-month retreat from a dependency I kept trying to live with. The pictures now live in a catalog of my own that goes back to June 1995, and a new one joins every day.
+              I didn’t cut it in one go. Looking at my commit history now, it reads as a year-long retreat from a dependency I kept trying to live with. The app now reads from a catalog of my own that goes back to June 1995, and a new picture joins it every day.
             </p>
         </div>
         <Device name="cosmo-archive" on="duo-open" alt="The archive of nebulae on an open iPhone Duo, scrolled to 1995" />
@@ -282,7 +282,7 @@ const CHAPTERS: Record<AppSlug, ReactNode> = {
         <p className="chapter-text">
               Version 1 had no position on appearance at all. It followed the system, and wherever something broke in dark mode, I forced it back to light. Three separate fixes for a decision I had never actually made. Now the app is always dark, so the pictures are the only bright thing on the screen, which is what a wallpaper app should be.
             </p>
-        <div className="chapter-media strip" tabIndex={0} aria-label="Wallpapers on the Lock Screen">
+        <div className="chapter-media strip" role="group" tabIndex={0} aria-label="Wallpapers on the Lock Screen">
           {LOCK_SCREENS.map(([name, alt]) => (
             <img key={name} className="lock" src={file(`lock/${name}.webp`)} alt={alt} loading="lazy" draggable={false} />
           ))}
