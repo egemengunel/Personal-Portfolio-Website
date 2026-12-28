@@ -2,8 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The site is light on purpose. Without "only", Safari 27.3 and Chrome on Android may darken it themselves. */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 @layer base {
