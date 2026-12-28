@@ -94,9 +94,12 @@ Things about opening and closing that are easy to break:
   study and an iPhone edge swipe (`swipe.ts`) show the app at once, where it was left.
 - **The arrows go back in history** when they can, so the browser's own back button never
   reopens what was just closed.
-- **Every opening and closing has a time limit**, because Safari can stop giving out frames.
-- **The clock on an iPhone gets its color from `components/Clock.tsx`**, a pinned strip above
-  the routes. Safari forgets the color when it is removed or replaced; the file says why.
+- **Every opening and closing has a time limit** (`done` in `motion.ts`), because Safari can
+  stop giving out frames.
+- **The movement is in `motion.ts`, as keyframes of transform, opacity and blur.** Those play
+  outside the page's thread. A clip-path, or anything set per frame, brings the stutter back.
+- **The clock on an iPhone is colored through `components/Clock.tsx`** and the background of
+  `<html>`. In dark mode only dark colors stay solid there, so light pages use their ink.
 
 There is no CV on the site on purpose: there is one per role and country, and each person
 gets theirs by email.

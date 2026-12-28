@@ -8,7 +8,8 @@ import './home.css';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APP_PAGES, HOME } from '../../data/pages';
 import { APPS, type AppSlug, type LabApp } from './apps';
-import { AppWorld, homePage, type Visit } from './AppWorld';
+import { AppWorld, type Visit } from './AppWorld';
+import { homePage } from './motion';
 import { ClusterHome } from './ClusterHome';
 import { prepare } from './prepare';
 import { DRAWING } from './Sketch';
@@ -19,6 +20,11 @@ import { swipe } from './swipe';
 const uncovered = (visits: Visit[]) => visits.filter((_, i) => !visits[i + 1]?.fromNext);
 
 interface Worlds {
+  /**
+   * The app all of this is about. In the same state on purpose: React can drop an update made while
+   * rendering, and then this is out of date as well, so the next render makes it again.
+   */
+  shown: LabApp | null;
   /** Every app on screen, oldest first: the open one, plus any still closing or being covered. */
   visits: Visit[];
   /** Drawn and waiting behind their icons. */
@@ -30,6 +36,7 @@ interface Worlds {
 function opening({ visits, ready, next }: Worlds, app: LabApp, fromNext: boolean, instant = false): Worlds {
   const waiting = ready.find((visit) => visit.app === app);
   return {
+    shown: app,
     visits: [...visits, { id: waiting?.id ?? next, order: next, app, fromNext, instant }],
     ready: ready.filter((visit) => visit !== waiting),
     next: next + 1,
@@ -37,12 +44,12 @@ function opening({ visits, ready, next }: Worlds, app: LabApp, fromNext: boolean
 }
 
 /** Apps no longer on screen wait for the next tap, one of each. */
-function retire({ visits, ready, next }: Worlds, stay: (visit: Visit) => boolean): Worlds {
+function retire({ shown, visits, ready, next }: Worlds, stay: (visit: Visit) => boolean): Worlds {
   const left = visits.filter(stay);
   const back = visits.filter(
     (visit, i) => !stay(visit) && ![...left, ...ready, ...visits.slice(0, i)].some((other) => other.app === visit.app)
   );
-  return { visits: left, ready: [...ready, ...back.map((visit) => ({ ...visit, order: 0, fromNext: false, instant: false }))], next };
+  return { shown, visits: left, ready: [...ready, ...back.map((visit) => ({ ...visit, order: 0, fromNext: false, instant: false }))], next };
 }
 
 /**
@@ -54,27 +61,24 @@ export default function Home({ app }: { app: LabApp | null }) {
   const { state, key } = useLocation();
 
   const [worlds, setWorlds] = useState<Worlds>(() => {
-    const none: Worlds = { visits: [], ready: [], next: 1 };
+    const none: Worlds = { shown: app, visits: [], ready: [], next: 1 };
     // Arriving on an app, from a link or back from its case study, there is no icon to grow out of.
     return app ? opening(none, app, false, true) : none;
   });
-  const { visits, ready } = worlds;
+  const { shown, visits, ready } = worlds;
   // The last opened app stays on top of the pile, so it lands above its neighbors.
   const [stack, setStack] = useState<AppSlug[]>(() => APPS.map((a) => a.slug));
-  const [shown, setShown] = useState(app);
   if (app !== shown) {
     const top = visits[visits.length - 1];
-    setShown(app);
     if (!app) {
       const stay = swipe.done ? [] : uncovered(visits);
-      setWorlds(retire(worlds, (visit) => stay.includes(visit)));
+      setWorlds({ ...retire(worlds, (visit) => stay.includes(visit)), shown: null });
     } else {
       setStack([...stack.filter((slug) => slug !== app.slug), app.slug]);
+      const from = swipe.done ? retire(worlds, () => false) : worlds;
       // Tapping an app that is still closing turns it around. Anything else opens a new one.
-      if (shown || top?.app !== app) {
-        const from = swipe.done ? retire(worlds, () => false) : worlds;
-        setWorlds(opening(from, app, shown !== null && !swipe.done, swipe.done));
-      }
+      if (shown || swipe.done || top?.app !== app) setWorlds(opening(from, app, shown !== null && !swipe.done, swipe.done));
+      else setWorlds({ ...worlds, shown: app });
     }
   }
   const gone = useCallback((id: number) => setWorlds((old) => retire(old, (visit) => visit.id !== id)), []);
@@ -146,9 +150,8 @@ export default function Home({ app }: { app: LabApp | null }) {
   // Whatever happened on the way, a home page with nothing over it is sharp and complete.
   useLayoutEffect(() => {
     if (!settled) return;
-    homePage.away = 0;
+    homePage.rest(0);
     const home = document.querySelector<HTMLElement>('.lh main')!;
-    home.style.transform = home.style.filter = '';
     home.querySelectorAll<HTMLElement>('[data-home-icon] img').forEach((icon) => icon.style.removeProperty('opacity'));
   }, [settled]);
 

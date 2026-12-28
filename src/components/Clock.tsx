@@ -1,60 +1,42 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import './clock.css';
 
 /**
- * Keeps the space behind the clock of an iPhone in one solid color. Safari has no setting for
- * it. What it does, from WebKit's source (LocalFrameView::fixedContainerEdges):
- *
- * - It fills that space only while something is pinned to the top of the page. After the first
- *   tap or scroll it stops looking, but keeps what it had found for as long as that element
- *   exists. So this sits above the routes and is never taken away or replaced.
- * - Under a backdrop filter it finds no single color, and takes the background of <html>.
- * - It reads that background again only when something pinned to an edge changes. See nudge().
- *
- * Should Safari not fill it, the strip paints the color there itself. WebKit cuts pinned things
- * off below the clock, but not inside a layer of their own, which is what the outer element is.
+ * Keeps the space behind the clock of an iPhone in one solid color. Safari fills it with the
+ * background of <html>, but only while something is pinned to the top of the page. That is all
+ * this strip is for. It shows nothing itself, and sits above the routes so it never goes away.
  */
-export function Clock() {
-  return (
-    <div className="clock" aria-hidden="true">
-      <div>
-        <span />
-      </div>
-    </div>
-  );
+export const Clock = () => <div className="clock" aria-hidden="true" />;
+
+/** The colors a page can give the clock: its own, and a dark one for when that is light. */
+interface ClockColors {
+  base: string;
+  ink: string;
 }
 
-const PHONE = '(max-width: 820px)';
-const isPhone = () => CSS.supports('-webkit-touch-callout', 'none') && matchMedia(PHONE).matches;
+// With the phone in dark mode, Safari lays a gray fade over the clock when the color is light, and
+// lets the page show through. It leaves dark ones alone. There, light pages use their dark ink.
+const DARK = '(max-width: 820px) and (prefers-color-scheme: dark)';
+const isIPhone = CSS.supports('-webkit-touch-callout', 'none');
+const watchDark = (changed: () => void) => {
+  const query = matchMedia(DARK);
+  query.addEventListener('change', changed);
+  return () => query.removeEventListener('change', changed);
+};
 
-/** Pins something invisible to the bottom for a moment, so Safari reads its colors again. */
-function nudge() {
-  const pin = document.createElement('div');
-  pin.className = 'clock-nudge';
-  document.body.append(pin);
-  const timer = window.setTimeout(() => pin.remove(), 120);
-  return () => {
-    clearTimeout(timer);
-    pin.remove();
-  };
-}
+const WHITE = /^#fff(fff)?$/i;
 
 /** The color of this page, behind the clock and wherever Safari shows more than the page. */
-export function useClockColor(color: string, delay = 0) {
-  useLayoutEffect(() => {
-    document.documentElement.style.backgroundColor = color;
-  }, [color]);
+export function useClockColor({ base, ink }: ClockColors, delay = 0) {
+  const dark = useSyncExternalStore(watchDark, () => isIPhone && matchMedia(DARK).matches);
+  const color = dark && !WHITE.test(ink) ? ink : base;
   useEffect(() => {
-    let stop = () => {};
-    // Never in the same moment as the background: Safari has to know the new one first.
-    const timer = window.setTimeout(() => {
-      document.documentElement.style.setProperty('--clock', color);
-      if (isPhone()) stop = nudge();
-    }, Math.max(delay, 50));
-    return () => {
-      clearTimeout(timer);
-      stop();
+    const paint = () => {
+      document.documentElement.style.backgroundColor = color;
     };
+    if (!delay) return paint();
+    const timer = window.setTimeout(paint, delay);
+    return () => clearTimeout(timer);
     // The delay belongs to the change of color. On its own it changes nothing.
   }, [color]);
 }

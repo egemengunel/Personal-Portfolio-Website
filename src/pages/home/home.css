@@ -5,7 +5,7 @@
   --ink: #1b1b1f;
   --soft: #5a5a63;
   --page: #f2f2f7;
-  --icon-shadow: drop-shadow(0 1px 2px #1b1b1f26) drop-shadow(0 12px 14px #1b1b1f33);
+  --icon-shadow: 0 1px 4px #1b1b1f26, 0 12px 28px #1b1b1f33;
   font: 400 17px/1.5 var(--sans);
   color: var(--ink);
   background: var(--page);
@@ -44,12 +44,14 @@
 .cluster-icon + .cluster-icon { margin-left: calc(var(--size) * -.16); }
 .cluster-drag { display: block; width: 100%; height: 100%; cursor: grab; }
 .cluster-drag:active { cursor: grabbing; }
-/* The icon files carry Apple's own shape, so no radius, and a shadow that follows it. */
+/* The icon files carry Apple's own shape, which a radius of 26% matches. A drop-shadow filter would
+   follow it by itself, but it is worked out again in every frame of an animation. This is drawn once. */
+.cluster-icon img, .world-under, .next-app > img { border-radius: 26%; box-shadow: var(--icon-shadow); }
 /* The float comes to rest by itself: it costs half a processor core for as long as it runs. */
-.cluster-icon img { width: 100%; height: 100%; filter: var(--icon-shadow); animation: drift 18s ease-in-out 2; }
+.cluster-icon img { width: 100%; height: 100%; animation: drift 18s ease-in-out 2; }
 .cluster-home[data-paused='true'] .cluster-icon img { animation-play-state: paused; }
 /* iOS darkens an icon under the finger. */
-.cluster-icon:active img { filter: brightness(.72) drop-shadow(0 12px 14px #1b1b1f33); }
+.cluster-icon:active img { filter: brightness(.72); }
 /* From first sketch to App Store: drawn in pencil, then the color blooms and the drawing comes apart. */
 @property --bloom { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 .cluster-sketch { position: absolute; inset: 0; pointer-events: none; animation: drift 18s ease-in-out 2; --late: calc(var(--i) * .12s); }
@@ -92,24 +94,25 @@
 .cluster-line span { display: inline-block; }
 .cluster-first .links { justify-content: center; }
 
-/* The opened app */
-.world, .world-scrim { position: absolute; top: 0; left: 0; right: 0; height: 100lvh; z-index: 50; }
-.world-scrim { background: #1b1b1f; opacity: 0; pointer-events: none; will-change: opacity; }
+/* The opened app. How it moves is in motion.ts. */
+.world, .world-scrim { --pad: 0px; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; z-index: 50; }
+/* Safari shows the page behind its bars, so on a phone a moving app has to reach past the screen. */
+@media (max-width: 600px) and (orientation: portrait) { .world, .world-scrim { --pad: 132px; } }
+.world-scrim { margin-top: calc(var(--pad) * -1); height: calc(100lvh + 2 * var(--pad)); background: #1b1b1f; opacity: 0; pointer-events: none; }
 .world:focus { outline: none; }
-.world-turn, .world-window { position: absolute; inset: 0; }
-/* Safari redraws anything that moves without a layer of its own. */
-.world-turn { will-change: transform; }
+.world-turn { position: absolute; inset: calc(var(--pad) * -1) 0; transform-origin: 0 0; }
+.world-clip { position: absolute; inset: 0; overflow: hidden; }
+/* Each moving part has a layer of its own from the start, so moving it draws nothing. */
+.world-turn, .world-clip, .world-page { will-change: transform; }
 .lh main { will-change: transform; }
-.world-window { overflow: hidden; }
-.world-under { filter: var(--icon-shadow); }
-.world-page { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
-.world-content { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; overscroll-behavior: contain; }
+.world-page { position: absolute; inset: 0; }
+.world-content { position: absolute; inset: var(--pad) 0 0; isolation: isolate; overflow: hidden auto; overscroll-behavior: contain; }
 /* The world's light falls on the first screen and fades into its flat color. */
 .world-sky { position: absolute; z-index: -1; inset: 0 0 auto; height: 130lvh; pointer-events: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 /* Landed: the app is the document now, so it runs under Safari's bars. */
-.world[data-flow], .world[data-flow] :is(.world-turn, .world-window, .world-page, .world-content) { position: relative; inset: auto; height: auto; overflow: visible; will-change: auto; }
+.world[data-flow], .world[data-flow] :is(.world-turn, .world-clip, .world-page, .world-content) { position: relative; inset: auto; height: auto; overflow: visible; will-change: auto; }
 .world-scrim:has(+ .world[data-flow]) { display: none; }
-.world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; will-change: transform, opacity; }
+.world-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .world video { object-position: var(--at, 50% 50%); background: var(--at, 50% 50%) / cover no-repeat; }
 /* One app page. The stage fills the first screen and melts into the world's color. */
 .stage { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 max(24px, 5vw) 96px; }
@@ -291,16 +294,17 @@
 /* The page ends on the next app, in that app's color. */
 .next-app { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: clamp(36px, 6vh, 64px) max(24px, 5vw); text-align: left; touch-action: manipulation; }
 .lh .next-app:focus-visible { outline-offset: -8px; }
-.next-app > img { flex: none; width: clamp(84px, 9vw, 132px); aspect-ratio: 1; filter: var(--icon-shadow); transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); }
+.next-app > img { flex: none; width: clamp(84px, 9vw, 132px); aspect-ratio: 1; transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); }
 .next-app:hover > img { scale: 1.08; }
-.next-app:active > img { filter: brightness(.72) var(--icon-shadow); }
+.next-app:active > img { filter: brightness(.72); }
 .next-label, .next-name { display: block; }
 .next-name { font: 400 clamp(36px, 4.4vw, 64px)/1.08 var(--serif); letter-spacing: -.018em; margin-top: 4px; }
 
 /* The header lies over the page, and turns into a thin pane of the page's color once something scrolls under it. */
 .app-header { position: fixed; z-index: 10000; inset: 0 0 auto; padding: env(safe-area-inset-top) calc(max(24px, 5vw) - 8px) 0; pointer-events: none; }
-.app-header-pane { position: absolute; inset: -120px 0 0; opacity: 0; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s; }
-.app-header[data-over='true'] .app-header-pane { opacity: 1; }
+.app-header-pane { position: absolute; inset: -120px 0 0; opacity: 0; transition: opacity .2s; }
+/* Blurs only while it shows. An invisible blur costs as much as a visible one. */
+.app-header[data-over='true'] .app-header-pane { opacity: 1; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .app-header button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 8px; font: 400 22px/1 var(--serif); letter-spacing: 0; pointer-events: auto; touch-action: manipulation; }
 .lh .app-header button:focus-visible { outline-offset: -8px; }
 .app-header svg { width: 22px; height: 22px; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi2';
 import { useClockColor } from '../../components/Clock';
-import { HOME_COLOR, type LabApp } from './apps';
+import { HOME_WORLD, type LabApp } from './apps';
 
 interface AppHeaderProps {
   app: LabApp | null;
@@ -32,7 +32,7 @@ export function AppHeader({ app, onClose }: AppHeaderProps) {
   }, [slug]);
 
   // Opening, the clock changes color once the app has grown up to it.
-  useClockColor(app ? app.world.base : HOME_COLOR, app && !reduced ? 200 : 0);
+  useClockColor(app ? app.world : HOME_WORLD, app && !reduced ? 150 : 0);
 
   return (
     <AnimatePresence>

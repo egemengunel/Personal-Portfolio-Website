@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { APPS, type AppSlug } from './apps';
-import { homePage } from './AppWorld';
+import { homePage } from './motion';
 import { DRAWING, Sketch } from './Sketch';
 import { ContactLinks, Experience, type HomeProps } from './shared';
 

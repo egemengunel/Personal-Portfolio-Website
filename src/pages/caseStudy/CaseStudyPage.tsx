@@ -38,7 +38,7 @@ export default function CaseStudyPage() {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  useClockColor(world.base);
+  useClockColor(world);
 
   // A second tap before the first one has gone back would go back twice.
   const leaving = useRef(false);

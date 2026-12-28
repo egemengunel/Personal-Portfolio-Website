@@ -28,8 +28,8 @@ export interface LabApp {
   world: { bg: string; base: string; ink: string; soft: string; button: string; onButton: string };
 }
 
-/** The same as --page in home.css. */
-export const HOME_COLOR = '#f2f2f7';
+/** The same as --page and --ink in home.css. */
+export const HOME_WORLD = { base: '#f2f2f7', ink: '#1b1b1f' };
 
 export const APPS: LabApp[] = [
   {
