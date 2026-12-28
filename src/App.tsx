@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Clock } from './components/Clock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Home from './pages/home/Home';
 import { getApp } from './pages/home/apps';
@@ -17,6 +18,7 @@ function Front() {
 function App() {
   return (
     <ErrorBoundary>
+      <Clock />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/:app?" element={<Front />} />

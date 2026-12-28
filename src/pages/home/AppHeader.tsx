@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi2';
+import { useClockColor } from '../../components/Clock';
 import { HOME_COLOR, type LabApp } from './apps';
 
 interface AppHeaderProps {
@@ -30,16 +31,8 @@ export function AppHeader({ app, onClose }: AppHeaderProps) {
     return () => window.removeEventListener('scroll', onScroll, { capture: true });
   }, [slug]);
 
-  // iOS Safari fills the space behind the clock with the document's own color, and keeps the
-  // first one it finds for as long as anything is pinned up there. So, one color per app.
-  const behind = app ? app.world.base : HOME_COLOR;
-  useLayoutEffect(() => {
-    const { style } = document.documentElement;
-    style.backgroundColor = behind;
-    return () => {
-      style.backgroundColor = '';
-    };
-  }, [behind]);
+  // Opening, the clock changes color once the app has grown up to it.
+  useClockColor(app ? app.world.base : HOME_COLOR, app && !reduced ? 200 : 0);
 
   return (
     <AnimatePresence>

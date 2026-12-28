@@ -95,8 +95,8 @@ Things about opening and closing that are easy to break:
 - **The arrows go back in history** when they can, so the browser's own back button never
   reopens what was just closed.
 - **Every opening and closing has a time limit**, because Safari can stop giving out frames.
-- **The clock on an iPhone gets its color from `StatusBar`**, a strip that has to stay
-  opaque and taller than 10px, or Safari lets the page show through.
+- **The clock on an iPhone gets its color from `components/Clock.tsx`**, a pinned strip above
+  the routes. Safari forgets the color when it is removed or replaced; the file says why.
 
 There is no CV on the site on purpose: there is one per role and country, and each person
 gets theirs by email.

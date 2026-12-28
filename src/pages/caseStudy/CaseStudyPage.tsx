@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HiArrowLeft } from 'react-icons/hi2';
 import '@fontsource/instrument-serif/400.css';
@@ -11,7 +11,7 @@ import { HOME, studyPage } from '../../data/pages';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APPS } from '../home/apps';
 import { Chapters } from './Chapters';
-import { StatusBar } from '../../components/StatusBar';
+import { useClockColor } from '../../components/Clock';
 
 /** For a study that is not one of the apps on the homepage. */
 const PLAIN = { bg: '#d5dfec', base: '#d5dfec', ink: '#16202e', soft: '#45546a', button: '#16202e', onButton: '#fff' };
@@ -38,14 +38,7 @@ export default function CaseStudyPage() {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  // What iOS Safari shows behind its bars.
-  useEffect(() => {
-    const { style } = document.documentElement;
-    style.backgroundColor = world.base;
-    return () => {
-      style.backgroundColor = '';
-    };
-  }, [world.base]);
+  useClockColor(world.base);
 
   // A second tap before the first one has gone back would go back twice.
   const leaving = useRef(false);
@@ -84,8 +77,6 @@ export default function CaseStudyPage() {
           {app ? app.name : 'Egemen Günel'}
         </Link>
       </header>
-
-      <StatusBar color={world.base} />
 
       <main key={study.slug}>
         <Chapters study={study} icon={app?.icon ?? study.icon} />

@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource-variable/geist/wght.css';
 import './home/home.css';
+import { useClockColor } from '../components/Clock';
 import { NAME } from '../data/pages';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export default function NotFound() {
+  useClockColor('#f2f2f7');
   useDocumentMeta({ title: `Page not found · ${NAME}`, description: 'That page does not exist.', path: '/' });
 
   return (

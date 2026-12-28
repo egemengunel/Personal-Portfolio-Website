@@ -7,13 +7,12 @@ import '@fontsource-variable/geist/wght.css';
 import './home.css';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APP_PAGES, HOME } from '../../data/pages';
-import { APPS, HOME_COLOR, type AppSlug, type LabApp } from './apps';
+import { APPS, type AppSlug, type LabApp } from './apps';
 import { AppWorld, homePage, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
 import { prepare } from './prepare';
 import { DRAWING } from './Sketch';
 import { AppHeader } from './AppHeader';
-import { StatusBar } from '../../components/StatusBar';
 import { swipe } from './swipe';
 
 /** Going home, anything another app was opened over is out of sight and can go. */
@@ -213,8 +212,6 @@ export default function Home({ app }: { app: LabApp | null }) {
         );
       })}
       <AppHeader app={app} onClose={close} />
-      {/* Opening, the clock changes color once the app has grown up to it. */}
-      <StatusBar color={app ? app.world.base : HOME_COLOR} delay={app && !settled ? 200 : 0} />
     </div>
   );
 }
