@@ -14,6 +14,9 @@ const CLOSE = { size: 25, place: 19, home: 11 };
 /** How dark the home page gets behind an app. */
 const SCRIM = 0.3;
 
+/** How much larger than its resting size the moving icon is drawn. Its file is about this large on a phone. */
+const ART_DETAIL = 1.6;
+
 const PHONE = '(max-width: 600px) and (orientation: portrait)';
 /** The same as --pad in home.css. */
 const PHONE_PAD = 132;
@@ -288,10 +291,15 @@ export function AppWorld({ visit, phase, leads, pressed, entry, onClose, onNext,
     const to = closing ? 0 : 1;
     const speed = closing ? CLOSE : OPEN;
     const all: Animation[] = [];
+    /** The icon and the shade over the home page, which can go on after the window is gone. */
+    const late: Animation[] = [];
     const size = spring(from.size, to, speed.size);
     const place = spring(from.place, to, speed.place);
     const ms = Math.max(size.ms, place.ms);
     const behind = leads ? (fromNext && !closing ? null : homePage.move(home, to, reduced ? 40 : speed.home)) : null;
+    // Closing, the icon stays until the home page is sharp again. Any earlier, and the real one
+    // would take its place blurred.
+    const tail = Math.max(ms, behind?.spring.ms ?? 0);
     const phone = matchMedia(PHONE).matches;
 
     if (reduced) {
@@ -307,28 +315,30 @@ export function AppWorld({ visit, phase, leads, pressed, entry, onClose, onNext,
         pose.current = settled ? grown(poseOf(icon), away) : restOf(app.slug, app.tilt);
       } else pose.current ??= grown(poseOf(fromNext ? nextIcon(app.slug) : icon), away);
       const target = pose.current;
-      const base = Math.round(target.size);
+      // Drawn larger than it rests, because it is stretched while it turns into the window.
+      const base = Math.round(target.size * ART_DETAIL);
       for (const image of [artwork, shadow]) image.style.width = image.style.height = `${base}px`;
       // The icon still moves with the home page it sits on.
-      const frames = sample(ms, (t) =>
-        windowAt(size.at(t)[0], place.at(t)[0], shrunk(target, behind ? behind.spring.at(t)[0] : away), screen, base)
-      );
+      const moment = (t: number) =>
+        windowAt(size.at(t)[0], place.at(t)[0], shrunk(target, behind ? behind.spring.at(t)[0] : away), screen, base);
+      const frames = sample(ms, moment);
       const each = (el: Element, part: keyof (typeof frames)[0]) => all.push(play(el, frames.map((f) => f[part]), ms));
+      const icons = closing ? sample(tail, moment) : frames;
+      const iconMs = closing ? tail : ms;
       each(turned, 'turn');
       each(firstBox, 'first');
       each(secondBox, 'second');
       each(sheet, 'page');
-      each(artwork, 'art');
-      each(shadow, 'under');
+      late.push(play(artwork, icons.map((f) => f.art), iconMs), play(shadow, icons.map((f) => f.under), iconMs));
       if (phone) firstBox.style.borderRadius = secondBox.style.borderRadius = frames[0].corner.borderRadius;
       else [firstBox, secondBox].forEach((box) => each(box, 'corner'));
       if (icon) icon.style.opacity = '0';
     }
     const dim = behind?.spring ?? size;
-    const shading = play(shade, sample(dim.ms, (t) => ({ opacity: dim.at(t)[0] * SCRIM })), dim.ms);
-    const everything = [...all, shading, ...(behind && !reduced ? [behind.animation] : [])];
+    late.push(play(shade, sample(dim.ms, (t) => ({ opacity: dim.at(t)[0] * SCRIM })), dim.ms));
+    const everything = [...all, ...late, ...(behind && !reduced ? [behind.animation] : [])];
     old?.all.forEach((animation) => animation.cancel());
-    moving.current = { size, place, all: [...all, shading] };
+    moving.current = { size, place, all: [...all, ...late] };
 
     // The first frame draws the whole page and can take several frames' time. A movement started
     // before it would skip its own beginning. One turned around midway must not wait.
@@ -362,11 +372,11 @@ export function AppWorld({ visit, phase, leads, pressed, entry, onClose, onNext,
         land();
         return;
       }
-      // The real icon is in exactly this spot, so hand over to it.
-      layer.style.visibility = 'hidden';
-      icon?.style.removeProperty('opacity');
-      done([shading], dim.ms - ms).then(() => {
+      done(late, tail - ms).then(() => {
         if (!live) return;
+        // The real icon is in exactly this spot, so hand over to it.
+        layer.style.visibility = 'hidden';
+        icon?.style.removeProperty('opacity');
         stop();
         if (leading.current) homePage.rest(0);
         onGone(id);
