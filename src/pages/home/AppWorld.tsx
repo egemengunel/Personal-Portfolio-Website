@@ -80,6 +80,12 @@ function outline(cx: number, cy: number, w: number, h: number, radius: number, p
   );
 }
 
+/** How far down each app was read, by its place in the browser's history. */
+const readTo = new Map<string, number>();
+
+/** Longer than any opening or closing takes. */
+const TOO_LONG = 1500;
+
 /** One opening of an app. Opening the same app again later is a new visit. */
 export interface Visit {
   id: number;
@@ -88,6 +94,8 @@ export interface Visit {
   app: LabApp;
   /** Opened over another app, so it grows out of the icon at the end of that page. */
   fromNext: boolean;
+  /** Already open when it appears: a link straight to it, or the way back to it. */
+  instant: boolean;
 }
 
 interface AppWorldProps {
@@ -99,6 +107,10 @@ interface AppWorldProps {
   phase: 'ready' | 'open' | 'covered' | 'closing';
   /** The newest visit. Only that one moves the home page. */
   leads: boolean;
+  /** Changes with every press on its icon, when it is about to open. 0 if another one was pressed. */
+  pressed: number;
+  /** The place in the browser's history that is on screen. */
+  entry: string;
   onClose: () => void;
   onNext: (slug: AppSlug) => void;
   /** Closed or fully covered, so it can go back to waiting. */
@@ -110,8 +122,8 @@ interface AppWorldProps {
  * itself that scales with the window and stays sharp. The icon shows only for
  * the first and last few frames. The home page behind shrinks, dims and blurs.
  */
-export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWorldProps) {
-  const { id, order, app, fromNext } = visit;
+export function AppWorld({ visit, phase, leads, pressed, entry, onClose, onNext, onGone }: AppWorldProps) {
+  const { id, order, app, fromNext, instant } = visit;
   const reduced = useReducedMotion();
   // 0 is the icon and 1 is full screen, for the size, the position and the home page.
   const size = useMotionValue(0);
@@ -137,7 +149,8 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
   const under = useRef<HTMLImageElement>(null);
   const { world } = app;
   const scroller = useRef<HTMLDivElement>(null);
-  // The rest of the page is added while the app waits, so it can be scrolled from the first moment.
+  // The rest of the page is added when its icon is pressed, so it can be scrolled from the first
+  // moment. Four whole pages waiting behind their icons took more memory than an iPhone gives a tab.
   const [full, setFull] = useState(false);
   // Both remember which opening they belong to, so a quick reopening never starts out as landed.
   const [landedIn, setLandedIn] = useState(0);
@@ -158,15 +171,23 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       pose.current = null;
       homeScroll.current = null;
       [size, place, away].forEach((value) => value.set(0));
+      touching.current = false;
       scroller.current!.scrollTop = 0;
       root.current!.style.top = scrim.current!.style.top = '';
     }
     if (phase !== 'open' || size.get() !== 0) return;
     opened.current = performance.now();
+    if (instant) {
+      [size, place, away].forEach((value) => value.set(1));
+      setFull(true);
+      setLandedIn(order);
+      setFlowsIn(order);
+      return;
+    }
     // Another app may still be closing. Carry on from where the home page is.
     away.set(fromNext ? 1 : homePage.away);
     root.current!.style.top = scrim.current!.style.top = `${window.scrollY}px`;
-  }, [phase, fromNext, size, place, away]);
+  }, [phase, order, fromNext, instant, size, place, away]);
 
   useLayoutEffect(() => {
     // Only as a layer is it as tall as the screen. Once it is the document, it is as long as the
@@ -227,12 +248,14 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     const homeY = window.scrollY;
     homePage.y = homeY;
     const y = inner.scrollTop;
+    const place = entry;
     Object.assign(home.style, { position: 'absolute', inset: '0 0 auto', height: '0', overflow: 'hidden', visibility: 'hidden' });
     html.style.overflow = '';
     world.dataset.flow = world.style.top = '';
-    window.scrollTo(0, y);
+    window.scrollTo(0, instant ? readTo.get(place) ?? 0 : y);
     return () => {
       const at = window.scrollY;
+      readTo.set(place, at);
       homePage.y = null;
       delete world.dataset.flow;
       inner.scrollTop = at;
@@ -242,6 +265,7 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       window.scrollTo(0, homeY);
       homeScroll.current = homeY;
     };
+    // The entry is read once, when the app lands. By the time it leaves, the browser is elsewhere.
   }, [settled]);
 
   useLayoutEffect(() => {
@@ -259,13 +283,15 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
         return;
       }
 
-      // A page that was still gliding can carry the window along for a moment. Hold it in place.
-      if (leading.current && closing.current && homeScroll.current !== null && Math.abs(window.scrollY - homeScroll.current) > 0.5)
+      // A page that was still gliding can carry the window along for a moment. Hold it in place,
+      // but only until the app is back in its icon: from then on the visitor may scroll.
+      if (leading.current && closing.current && (t !== 0 || q !== 0) && homeScroll.current !== null && Math.abs(window.scrollY - homeScroll.current) > 0.5)
         window.scrollTo(0, homeScroll.current);
 
       if (home && leading.current && !waiting.current) {
         homePage.away = h;
-        const still = h === 0 || (t === 1 && h === 1);
+        // Out of sight behind the app, it does not need its blur.
+        const still = h === 0 || (t === 1 && q === 1);
         home.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
         home.style.transform = still ? '' : `scale(${mix(1, 0.94, h)})`;
         home.style.filter = still ? '' : `blur(${h * 14}px)`;
@@ -358,8 +384,8 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
 
   useEffect(() => {
     if (phase === 'ready') {
-      if (full) return;
-      const timer = window.setTimeout(() => startTransition(() => setFull(true)), 700);
+      if (!full) return;
+      const timer = window.setTimeout(() => setFull(false), 700);
       return () => clearTimeout(timer);
     }
     closing.current = phase === 'closing';
@@ -377,6 +403,11 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
       rest.current = poseOf(homeIcon(app.slug));
       home.style.transform = moved;
     }
+    // Already there: it started out open, or was called back before it began to close.
+    if (phase === 'open' && size.get() === 1 && place.get() === 1) {
+      setLandedIn(order);
+      return;
+    }
     const to = closing.current ? 0 : 1;
     const springs = closing.current ? CLOSE : OPEN;
     const fade = { duration: 0.2 };
@@ -390,15 +421,26 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
         animate(place, to, reduced ? fade : springs.place),
         animate(away, to, reduced ? fade : springs.home),
       ];
-      if (phase === 'closing') Promise.all(run).then(() => live && onGone(id));
-      if (phase === 'open')
-        Promise.all(run).then(() => {
-          if (!live) return;
-          setLandedIn(order);
-          // Opened before the rest was ready: it arrives now, in slices that never block a frame.
-          startTransition(() => setFull(true));
-        });
+      // Opening ends when the app fills the screen. The home page is out of sight by then.
+      Promise.all(phase === 'open' ? run.slice(0, 2) : run).then(arrive);
     };
+    const arrive = () => {
+      if (!live) return;
+      live = false;
+      clearTimeout(limit);
+      cancelAnimationFrame(frame);
+      run.forEach((controls) => controls.stop());
+      [size, place, away].forEach((value) => value.set(to));
+      if (phase === 'closing') onGone(id);
+      if (phase === 'open') {
+        setLandedIn(order);
+        // Opened before the rest was ready: it arrives now, in slices that never block a frame.
+        startTransition(() => setFull(true));
+      }
+    };
+    // Safari stops giving out frames now and then, for example during a swipe from the edge.
+    // Nothing may stay halfway because of that.
+    const limit = phase === 'covered' ? 0 : window.setTimeout(arrive, TOO_LONG);
     // The first frame draws the whole page and can take several frames' time. A spring started
     // before it would skip its own beginning. One turned around midway must keep its speed.
     if (size.get() === 0 || size.get() === 1) frame = requestAnimationFrame(() => (frame = requestAnimationFrame(go)));
@@ -408,10 +450,15 @@ export function AppWorld({ visit, phase, leads, onClose, onNext, onGone }: AppWo
     return () => {
       live = false;
       clearTimeout(timer);
+      clearTimeout(limit);
       cancelAnimationFrame(frame);
       run.forEach((controls) => controls.stop());
     };
-  }, [id, order, phase, app.slug, onGone, size, place, away, reduced]);
+  }, [id, order, phase, app.slug, onGone, size, place, away, reduced, ...(phase === 'ready' ? [full] : [false])]);
+
+  useEffect(() => {
+    if (pressed) startTransition(() => setFull(true));
+  }, [pressed]);
 
   useEffect(() => {
     if (phase !== 'open') return;

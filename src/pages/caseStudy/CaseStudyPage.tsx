@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HiArrowLeft } from 'react-icons/hi2';
 import '@fontsource/instrument-serif/400.css';
@@ -11,6 +11,7 @@ import { HOME, studyPage } from '../../data/pages';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APPS } from '../home/apps';
 import { Chapters } from './Chapters';
+import { StatusBar } from '../../components/StatusBar';
 
 /** For a study that is not one of the apps on the homepage. */
 const PLAIN = { bg: '#d5dfec', base: '#d5dfec', ink: '#16202e', soft: '#45546a', button: '#16202e', onButton: '#fff' };
@@ -46,6 +47,9 @@ export default function CaseStudyPage() {
     };
   }, [world.base]);
 
+  // A second tap before the first one has gone back would go back twice.
+  const leaving = useRef(false);
+
   // An app whose study is not written yet has its own page to show instead.
   const home = app ? `/${app.slug}` : '/';
   if (!study) return <Navigate to={home} replace />;
@@ -54,7 +58,8 @@ export default function CaseStudyPage() {
   const back = (event: MouseEvent) => {
     if (state?.from !== (app?.slug ?? 'home') || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
-    navigate(-1);
+    if (!leaving.current) navigate(-1);
+    leaving.current = true;
   };
 
   return (
@@ -74,11 +79,13 @@ export default function CaseStudyPage() {
       }
     >
       <header className="cs-header">
-        <Link to={home} onClick={back}>
+        <Link to={home} onClick={back} replace>
           <HiArrowLeft />
           {app ? app.name : 'Egemen Günel'}
         </Link>
       </header>
+
+      <StatusBar color={world.base} />
 
       <main key={study.slug}>
         <Chapters study={study} icon={app?.icon ?? study.icon} />

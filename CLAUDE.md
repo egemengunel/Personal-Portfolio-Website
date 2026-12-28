@@ -86,6 +86,18 @@ app pages are **one route** (`/:app?`, `src/pages/home/Home.tsx`): `/lucid` is t
 homepage with Lucid open. Splitting them would remount the page and kill the animation
 where the icon grows into the app. Any other single-segment address is the not found page.
 
+Things about opening and closing that are easy to break:
+
+- **Only first screens wait behind the icons.** Drawing all four pages in advance took
+  WebKit from 300 MB to 1 GB on the homepage. The rest of a page is added on press.
+- **The icon animation is for tapping an icon.** A direct link, the way back from a case
+  study and an iPhone edge swipe (`swipe.ts`) show the app at once, where it was left.
+- **The arrows go back in history** when they can, so the browser's own back button never
+  reopens what was just closed.
+- **Every opening and closing has a time limit**, because Safari can stop giving out frames.
+- **The clock on an iPhone gets its color from `StatusBar`**, a strip that has to stay
+  opaque and taller than 10px, or Safari lets the page show through.
+
 There is no CV on the site on purpose: there is one per role and country, and each person
 gets theirs by email.
 

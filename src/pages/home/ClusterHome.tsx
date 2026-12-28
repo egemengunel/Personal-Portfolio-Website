@@ -18,7 +18,7 @@ let leftAt = 0;
  * The cover of the portfolio PDF, alive. The icons rest at their tilt,
  * can be picked up, and open on tap. The others slide aside for the one being pointed at.
  */
-export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
+export function ClusterHome({ onOpen, onTouch, paused, stack }: HomeProps) {
   const [active, setActive] = useState<AppSlug | null>(null);
   const reduced = useReducedMotion();
   const dragged = useRef(false);
@@ -110,7 +110,10 @@ export function ClusterHome({ onOpen, paused, stack }: HomeProps) {
                 onHoverEnd={() => !paused && point(null)}
                 onFocus={(e) => e.currentTarget.matches(':focus-visible') && point(app.slug)}
                 onBlur={() => !paused && point(null)}
-                onPointerDown={() => (dragged.current = false)}
+                onPointerDown={() => {
+                  dragged.current = false;
+                  onTouch(app.slug);
+                }}
                 onClick={() => !dragged.current && onOpen(app.slug)}
               >
                 <motion.span

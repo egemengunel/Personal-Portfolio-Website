@@ -6,6 +6,8 @@ const EMAIL = 'mailto:egemengunel@gmail.com';
 
 export interface HomeProps {
   onOpen: (slug: AppSlug) => void;
+  /** A finger or the mouse went down on an icon, which is a moment before it opens. */
+  onTouch: (slug: AppSlug) => void;
   /** True while an app is open or still closing. Holds the icons still so it can land on one. */
   paused: boolean;
   /** Bottom to top. The last opened app is last. */

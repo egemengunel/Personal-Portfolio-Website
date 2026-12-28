@@ -28,6 +28,9 @@ export interface LabApp {
   world: { bg: string; base: string; ink: string; soft: string; button: string; onButton: string };
 }
 
+/** The same as --page in home.css. */
+export const HOME_COLOR = '#f2f2f7';
+
 export const APPS: LabApp[] = [
   {
     slug: 'lucid',

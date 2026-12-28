@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/geist/wght.css';
 import './home.css';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { APP_PAGES, HOME } from '../../data/pages';
-import { APPS, type AppSlug, type LabApp } from './apps';
-import { AppWorld, type Visit } from './AppWorld';
+import { APPS, HOME_COLOR, type AppSlug, type LabApp } from './apps';
+import { AppWorld, homePage, type Visit } from './AppWorld';
 import { ClusterHome } from './ClusterHome';
 import { prepare } from './prepare';
 import { DRAWING } from './Sketch';
 import { AppHeader } from './AppHeader';
+import { StatusBar } from '../../components/StatusBar';
+import { swipe } from './swipe';
 
 /** Going home, anything another app was opened over is out of sight and can go. */
 const uncovered = (visits: Visit[]) => visits.filter((_, i) => !visits[i + 1]?.fromNext);
@@ -26,10 +28,10 @@ interface Worlds {
 }
 
 /** Opens the app that is waiting, or a new one if there is none yet. */
-function opening({ visits, ready, next }: Worlds, app: LabApp, fromNext: boolean): Worlds {
+function opening({ visits, ready, next }: Worlds, app: LabApp, fromNext: boolean, instant = false): Worlds {
   const waiting = ready.find((visit) => visit.app === app);
   return {
-    visits: [...visits, { id: waiting?.id ?? next, order: next, app, fromNext }],
+    visits: [...visits, { id: waiting?.id ?? next, order: next, app, fromNext, instant }],
     ready: ready.filter((visit) => visit !== waiting),
     next: next + 1,
   };
@@ -41,7 +43,7 @@ function retire({ visits, ready, next }: Worlds, stay: (visit: Visit) => boolean
   const back = visits.filter(
     (visit, i) => !stay(visit) && ![...left, ...ready, ...visits.slice(0, i)].some((other) => other.app === visit.app)
   );
-  return { visits: left, ready: [...ready, ...back.map((visit) => ({ ...visit, order: 0, fromNext: false }))], next };
+  return { visits: left, ready: [...ready, ...back.map((visit) => ({ ...visit, order: 0, fromNext: false, instant: false }))], next };
 }
 
 /**
@@ -50,10 +52,12 @@ function retire({ visits, ready, next }: Worlds, stay: (visit: Visit) => boolean
  */
 export default function Home({ app }: { app: LabApp | null }) {
   const navigate = useNavigate();
+  const { state, key } = useLocation();
 
   const [worlds, setWorlds] = useState<Worlds>(() => {
     const none: Worlds = { visits: [], ready: [], next: 1 };
-    return app ? opening(none, app, false) : none;
+    // Arriving on an app, from a link or back from its case study, there is no icon to grow out of.
+    return app ? opening(none, app, false, true) : none;
   });
   const { visits, ready } = worlds;
   // The last opened app stays on top of the pile, so it lands above its neighbors.
@@ -63,13 +67,14 @@ export default function Home({ app }: { app: LabApp | null }) {
     const top = visits[visits.length - 1];
     setShown(app);
     if (!app) {
-      const stay = uncovered(visits);
+      const stay = swipe.done ? [] : uncovered(visits);
       setWorlds(retire(worlds, (visit) => stay.includes(visit)));
     } else {
       setStack([...stack.filter((slug) => slug !== app.slug), app.slug]);
       // Tapping an app that is still closing turns it around. Anything else opens a new one.
       if (shown || top?.app !== app) {
-        setWorlds(opening(worlds, app, shown !== null));
+        const from = swipe.done ? retire(worlds, () => false) : worlds;
+        setWorlds(opening(from, app, shown !== null && !swipe.done, swipe.done));
       }
     }
   }
@@ -78,10 +83,37 @@ export default function Home({ app }: { app: LabApp | null }) {
   useDocumentMeta(APP_PAGES.find((page) => page.path === `/${app?.slug}`) ?? HOME);
 
   // The open app lives in the URL, so the back button closes it.
-  const open = useCallback((slug: AppSlug) => navigate(`/${slug}`), [navigate]);
+  // Going somewhere takes a moment, and a second tap in it would go twice.
+  // The arrow is still there for a moment after closing, too.
+  const busy = useRef(!app);
+  const open = useCallback(
+    (slug: AppSlug) => {
+      swipe.done = false;
+      navigate(`/${slug}`, { state: { from: 'home' } });
+    },
+    [navigate]
+  );
   // Moving on to the next app replaces this one, so back always leads home.
-  const next = useCallback((slug: AppSlug) => navigate(`/${slug}`, { replace: true }), [navigate]);
-  const close = useCallback(() => navigate('/'), [navigate]);
+  const next = useCallback(
+    (slug: AppSlug) => {
+      swipe.done = false;
+      navigate(`/${slug}`, { replace: true, state });
+    },
+    [navigate, state]
+  );
+  // The arrow is the browser's own back button when home is what came before. Otherwise home takes
+  // this app's place. Either way, going back from home never opens the app again.
+  const close = useCallback(() => {
+    if (busy.current) return;
+    busy.current = true;
+    swipe.done = false;
+    if (state?.from === 'home') navigate(-1);
+    else navigate('/', { replace: true });
+  }, [navigate, state]);
+  useEffect(() => {
+    busy.current = !app;
+    swipe.done = false;
+  }, [app]);
 
   // Once the window has landed, hand focus back to the icon it came from.
   const settled = visits.length === 0;
@@ -101,13 +133,26 @@ export default function Home({ app }: { app: LabApp | null }) {
       setWorlds((old) =>
         [...old.visits, ...old.ready].some((visit) => visit.app === missing)
           ? old
-          : { ...old, ready: [...old.ready, { id: old.next, order: 0, app: missing, fromNext: false }], next: old.next + 1 }
+          : { ...old, ready: [...old.ready, { id: old.next, order: 0, app: missing, fromNext: false, instant: false }], next: old.next + 1 }
       );
     });
     return () => {
       live = false;
     };
   }, [missing, ready.length]);
+  // The app whose icon has a finger on it. It gets the rest of its page before it opens.
+  const [pressed, setPressed] = useState<{ slug: AppSlug | null; times: number }>({ slug: null, times: 0 });
+  const press = useCallback((slug: AppSlug) => setPressed(({ times }) => ({ slug, times: times + 1 })), []);
+
+  // Whatever happened on the way, a home page with nothing over it is sharp and complete.
+  useLayoutEffect(() => {
+    if (!settled) return;
+    homePage.away = 0;
+    const home = document.querySelector<HTMLElement>('.lh main')!;
+    home.style.transform = home.style.filter = '';
+    home.querySelectorAll<HTMLElement>('[data-home-icon] img').forEach((icon) => icon.style.removeProperty('opacity'));
+  }, [settled]);
+
   const last = useRef<AppSlug | null>(null);
   if (app) last.current = app.slug;
   useEffect(() => {
@@ -125,18 +170,29 @@ export default function Home({ app }: { app: LabApp | null }) {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.overflow = app ? 'hidden' : '';
+  // In a layout effect, so an app that is the document from the start can take it off again.
+  useLayoutEffect(() => {
+    // An app that is the document scrolls it. That happens before this when React brings the page
+    // back whole, after a visitor turned around while a case study was still loading.
+    const landed = document.querySelector('.world[data-flow]');
+    document.documentElement.style.overflow = app && !landed ? 'hidden' : '';
     return () => {
       document.documentElement.style.overflow = '';
     };
   }, [app]);
+  // On the way out the apps clean up after the effect above, and one of them locks the page.
+  useEffect(
+    () => () => {
+      document.documentElement.style.overflow = '';
+    },
+    []
+  );
 
   return (
     <div className="lh">
       {/* React 18 has no type for inert, but it does pass the attribute through. */}
       <main {...(app ? { inert: '' } : {})}>
-        <ClusterHome onOpen={open} paused={!settled} stack={stack} />
+        <ClusterHome onOpen={open} onTouch={press} paused={!settled} stack={stack} />
       </main>
       {/* Always in the same order. Moving one in the page would make the browser draw it again. */}
       {[...visits, ...ready].sort((a, b) => a.id - b.id).map((visit) => {
@@ -148,6 +204,8 @@ export default function Home({ app }: { app: LabApp | null }) {
             visit={visit}
             phase={i < 0 ? 'ready' : newest && app ? 'open' : visits[i + 1]?.fromNext ? 'covered' : 'closing'}
             leads={newest}
+            pressed={visit.app.slug === pressed.slug ? pressed.times : 0}
+            entry={key}
             onClose={close}
             onNext={next}
             onGone={gone}
@@ -155,6 +213,8 @@ export default function Home({ app }: { app: LabApp | null }) {
         );
       })}
       <AppHeader app={app} onClose={close} />
+      {/* Opening, the clock changes color once the app has grown up to it. */}
+      <StatusBar color={app ? app.world.base : HOME_COLOR} delay={app && !settled ? 200 : 0} />
     </div>
   );
 }
